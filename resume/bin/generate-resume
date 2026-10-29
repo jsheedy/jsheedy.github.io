@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Render JSON Resume to a searchable, vector PDF using local Chrome."""
+import argparse
+import html
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parent.parent
+
+def esc(value):
+    return html.escape(str(value or ""))
+
+def date(value):
+    if not value:
+        return ""
+    parts = value.split("-")
+    months = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+    return f"{months[int(parts[1])-1]} {parts[0]}" if len(parts) > 1 else parts[0]
+
+def link(label, url):
+    if not url:
+        return esc(label)
+    if not url.startswith(("https://", "http://", "mailto:", "tel:")):
+        return esc(label)
+    return f'<a href="{esc(url)}">{esc(label)}</a>'
+
+def render(data):
+    b = data["basics"]
+    contacts = [esc(b.get("location", {}).get("address") or b.get("location", {}).get("city"))]
+    contacts += [link(b[k], prefix + b[k]) for k, prefix in [("email", "mailto:"), ("phone", "tel:")] if b.get(k)]
+    if b.get("url"):
+        contacts.append(link(b["url"].replace("https://", "").rstrip("/"), b["url"]))
+    contacts += [link(p.get("network", p.get("username", "Profile")), p.get("url")) for p in b.get("profiles", [])]
+    body = f'<header><h1>{esc(b["name"])}</h1><div class="label">{esc(b.get("label"))}</div><div class="contact">{" <span>·</span> ".join(filter(None, contacts))}</div></header>'
+    if b.get("summary"):
+        body += f'<p class="summary">{esc(b["summary"])}</p>'
+    body += '<h2>Experience</h2>'
+    for w in data.get("work", []):
+        dates = date(w.get("startDate"))
+        if dates:
+            dates += " — " + (date(w.get("endDate")) or "Present")
+        body += f'<article><div class="job-head"><h3>{link(w["name"], w.get("url"))}</h3><div class="dates">{esc(dates)}</div></div><div class="role">{esc(w.get("position"))}<span class="location">{esc(w.get("location"))}</span></div>'
+        if w.get("summary"):
+            body += f'<p>{esc(w["summary"])}</p>'
+        if w.get("highlights"):
+            body += '<ul>' + ''.join(f'<li>{esc(x)}</li>' for x in w["highlights"]) + '</ul>'
+        body += '</article>'
+    body += '<section><h2>Education</h2>'
+    for e in data.get("education", []):
+        body += f'<div class="education"><strong>{esc(e.get("studyType"))} · {esc(e.get("area"))}</strong><span class="dates">{esc(date(e.get("endDate")))}</span><div>{esc(e.get("institution"))}</div></div>'
+    body += '</section><section><h2>Technical Expertise</h2>'
+    for s in data.get("skills", []):
+        body += f'<p class="skill"><strong>{esc(s["name"])}</strong> {esc(" · ".join(s.get("keywords", [])))}</p>'
+    body += '</section>'
+    if data.get("certificates"):
+        body += '<section><h2>Certifications</h2>' + ''.join(f'<p>{esc(c["name"])} <span class="muted">· {esc(c.get("issuer"))}</span></p>' for c in data["certificates"]) + '</section>'
+    return '''<!doctype html><html lang="en"><meta charset="utf-8"><title>''' + esc(b["name"]) + ''' — Resume</title><style>
+@page { size: Letter; margin: 0.55in 0.65in; }
+* { box-sizing: border-box; } body { margin: 0; color: #253342; font: 10pt/1.42 "Liberation Sans", Arial, sans-serif; }
+a { color: inherit; text-decoration: none; } header { border-top: 4px solid #184e60; padding-top: 15px; padding-bottom: 13px; border-bottom: 1px solid #ccd7dc; }
+h1 { margin: 0; font-size: 30pt; letter-spacing: -1px; font-weight: 700; color: #152e3d; }
+.label { font-size: 13pt; margin: 3px 0 9px; color: #184e60; } .contact { font-size: 8.5pt; line-height: 1.7; } .contact span { color: #8a9ba5; padding: 0 4px; }
+.summary { margin: 14px 0 18px; line-height: 1.55; } h2 { font-size: 10pt; text-transform: uppercase; letter-spacing: 1.6px; color: #184e60; border-bottom: 1px solid #ccd7dc; padding-bottom: 5px; margin: 19px 0 11px; break-after: avoid; }
+article { margin-bottom: 13px; break-inside: avoid; } .job-head { display: flex; justify-content: space-between; gap: 14px; align-items: baseline; } h3 { font-size: 11pt; margin: 0; color: #152e3d; } .dates { font-size: 8.5pt; color: #61717d; white-space: nowrap; font-weight: 400; }
+.role { font-weight: 600; font-size: 9.5pt; margin-top: 2px; } .location { color: #61717d; font-weight: 400; font-size: 8.5pt; margin-left: 12px; }
+ul { margin: 5px 0 0; padding-left: 15px; } li { padding-left: 2px; margin-bottom: 3px; } li::marker { color: #417887; } p { margin: 5px 0; } section { break-inside: avoid; } .education { margin-bottom: 8px; } .education .dates { float: right; } .education div { font-size: 9pt; color: #61717d; } .skill { margin-bottom: 7px; font-size: 9pt; } .skill strong { display: block; color: #152e3d; } .muted { color: #61717d; }
+</style><body>''' + body + '</body></html>'
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--input', type=Path, default=ROOT / 'resume.json')
+    p.add_argument('--output', type=Path, default=ROOT / 'joseph-sheedy-resume.pdf')
+    p.add_argument('--html', type=Path, help='Also save the print-ready HTML')
+    args = p.parse_args()
+    browser = os.environ.get('CHROME_BIN') or next((shutil.which(x) for x in ['google-chrome-stable', 'google-chrome', 'chromium', 'chromium-browser'] if shutil.which(x)), None)
+    if not browser:
+        p.error('Install Chrome/Chromium or set CHROME_BIN to its executable.')
+    document = render(json.loads(args.input.read_text()))
+    output = args.output.resolve()
+    output.parent.mkdir(parents=True, exist_ok=True)
+    if args.html:
+        args.html.write_text(document)
+    with tempfile.TemporaryDirectory(prefix='resume-') as tmp:
+        source = Path(tmp) / 'resume.html'
+        source.write_text(document)
+        result = subprocess.run([browser, '--headless', '--disable-gpu', '--disable-dev-shm-usage', '--no-pdf-header-footer', '--no-first-run', f'--user-data-dir={tmp}/profile', f'--print-to-pdf={tmp}/resume.pdf', source.as_uri()], capture_output=True, text=True)
+        pdf = Path(tmp) / 'resume.pdf'
+        if result.returncode or not pdf.exists():
+            raise SystemExit(f'PDF generation failed: {result.stderr}')
+        shutil.copyfile(pdf, output)
+    print(f'Created {output}')
+
+if __name__ == '__main__':
+    main()

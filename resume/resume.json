@@ -1,14 +1,14 @@
 {
   "basics": {
     "name": "Joseph L. Sheedy",
-    "label": "Staff Scientific Software & Data Engineer",
+    "label": "Scientific Software Leader & Data Engineer",
     "email": "joseph.sheedy@gmail.com",
     "location": {
       "address": "Oakland, CA"
     },
     "phone": "",
     "url": "https://josephsheedy.com",
-    "summary": "Staff software engineer and team lead with M.S. in Atmospheric Science, building mission-critical weather systems for autonomous robotics and 20+ years in high-performance, large-scale engineering",
+    "summary": "Software engineer and team lead with M.S. in Atmospheric Science, building mission-critical weather systems for autonomous robotics, application specific weather forecasting, and 20+ years in high-performance, large-scale engineering",
     "profiles": [
       {
         "network": "GitHub",
@@ -23,6 +23,19 @@
     ]
   },
   "work": [
+    {
+      "name": "Aeolus",
+      "location": "San Francisco, CA",
+      "position": "Head of Software Engineering",
+      "url": "https://aeolus.earth",
+      "startDate": "2026-02-04",
+      "endDate": "2026-10-28",
+      "highlights": [
+        "Led a team of scientific software engineers in architecture and development of a new weather modeling system",
+        "Technical design of new atmospheric observational network",
+        "Handled devops and IT roles before building a team to manage it"
+      ]
+    },
     {
       "name": "Zipline",
       "location": "South San Francisco, CA",
@@ -50,7 +63,7 @@
       "highlights": [
         "Led Weather and Data Pipeline teams",
         "Architected and developed first company data lake, unlocking fleet wide analytics",
-        "Built one-click end-to-end solution for offloading payload and telemetry data from drones over wired network or hand carried intelligent portable storage devices", 
+        "Built one-click end-to-end solution for offloading payload and telemetry data from drones over wired network or hand carried intelligent portable storage devices",
         "Re-engineered global weather forecast system from first principles resulting in higher quality forecasts for fleet operations and commercial applications teams while achieving orders-of-magnitude efficiency and cost improvements",
         "Designed and deployed cloud-native Python services using chunked gridded storage (Zarr, NetCDF) processing >100 GB of forecast data daily with low latency",
         "Owned Kubernetes deployments and observability infrastructure for production forecast platform, enabling path planning of a global autonomous fleet",
@@ -99,8 +112,6 @@
       "name": "Velotron Heavy Industries",
       "location": "Seattle, WA",
       "position": "Owner & Lead Developer",
-      "startDate": "2007-08-01",
-      "endDate": "2014-12-01",
       "highlights": [
         "Delivered dozens of commercial and research projects across weather, fisheries, energy, and interactive art",
         "Built and commercially successful educational platform for poker with integrated e-commerce, video streaming, and social components",
@@ -200,22 +211,58 @@
     {
       "name": "Languages & Tools",
       "keywords": [
-        "Python", "Typescript", "UNIX shell", "Ruby", "Go", "C/C++", "C#", "Rust", "Java", 
-        "Kubernetes", "AWS", "FastAPI", "React", "deck.gl", "D3.js",
-        "GLSL", "Unity3D"
+        "Python",
+        "Typescript",
+        "UNIX shell",
+        "Ruby",
+        "Go",
+        "C/C++",
+        "C#",
+        "Rust",
+        "Java",
+        "Kubernetes",
+        "AWS",
+        "FastAPI",
+        "React",
+        "deck.gl",
+        "D3.js",
+        "GLSL",
+        "Unity3D"
       ]
     },
     {
       "name": "Data & Science",
       "keywords": [
-        "Numerical weather prediction", "Parquet", "Zarr", "NetCDF", "xarray", "Dask", "OpenCV", "scipy",
-        "DuckDB", "PostGIS", "H3", "Kafka", "RabbitMQ", "python-asyncio", "HRRR", "MRMS", "METAR", "ECMWF", "GOES", "EUMETSAT"
+        "Numerical weather prediction",
+        "Parquet",
+        "Zarr",
+        "NetCDF",
+        "xarray",
+        "Dask",
+        "OpenCV",
+        "scipy",
+        "DuckDB",
+        "PostGIS",
+        "H3",
+        "Kafka",
+        "RabbitMQ",
+        "python-asyncio",
+        "HRRR",
+        "MRMS",
+        "METAR",
+        "ECMWF",
+        "GOES",
+        "EUMETSAT"
       ]
     },
     {
       "name": "Leadership & Practices",
       "keywords": [
-        "Team lead", "Mentor", "System Architecture", "CI/CD", "Observability"
+        "Team lead",
+        "Mentor",
+        "System Architecture",
+        "CI/CD",
+        "Observability"
       ]
     }
   ],
