@@ -4,101 +4,71 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fourier Epicycles Drawing Machine</title>
+	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e131d'/%3E%3Cpath d='M8 22L16 8l8 14H8z' fill='none' stroke='%2322d3ee' stroke-width='2.5' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='17' r='2.5' fill='%2310b981'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles/terminal-theme.css">
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
 <script src="js/vector-math.js"></script>
 <script src="js/canvas-utils.js"></script>
 <style>
-/* Experiment-specific styles for fourier-epicycles.html */
-.title-text {
-  font-size: 28px;
-  letter-spacing: 6px;
-  margin-bottom: 4px;
-}
-
-.back-link::before {
-  content: "<- ";
-}
-
 #canvas {
   height: 100%;
+  min-width: 0;
 }
 
 .main-area {
   display: flex;
   flex: 1;
   min-height: 0;
+  overflow: hidden;
 }
 
 .sidebar {
   width: 280px;
-  border-left: 2px solid #00ff41;
-  background: linear-gradient(180deg, #0f1e0f 0%, #071207 100%);
-  padding: 16px 14px;
-  box-shadow: inset 0 0 30px rgba(0, 255, 65, 0.15);
+  flex-shrink: 0;
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+  padding: 18px;
+  overflow-y: auto;
 }
 
 .sidebar h2 {
-  font-size: 12px;
+  font-size: 11px;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 2px;
+  letter-spacing: 0.08em;
+  color: var(--text-strong);
   margin-bottom: 10px;
-  text-shadow: 0 0 8px #00ff41;
 }
 
 .sidebar p {
-  font-size: 11px;
-  line-height: 1.4;
-  color: #00ff41cc;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-muted);
   margin-bottom: 10px;
 }
 
 .sidebar .callout {
-  border: 1px solid #00ff4160;
-  padding: 10px;
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  color: #00ff4199;
-  background: #001a00;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  background: var(--surface-2);
 }
 
 .control-panel {
-  padding: 12px 18px 14px;
-  gap: 10px;
-}
-
-.control-group {
-  gap: 4px;
-}
-
-.value-display {
-  font-size: 13px;
+  padding: 12px 18px;
+  gap: 10px 14px;
 }
 
 select,
 input[type="text"] {
   width: 100%;
-  background: #001a00;
-  color: #00ff41;
-  border: 2px solid #00ff41;
-  padding: 8px;
-  font-family: 'Courier New', monospace;
-  font-size: 12px;
-}
-
-input[type="text"]::placeholder {
-  color: #00ff4170;
 }
 
 .stats {
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  margin-bottom: 6px;
-  padding-bottom: 6px;
-}
-
-.stat-value {
-  font-size: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
 }
 
 .button-group {
@@ -107,30 +77,26 @@ input[type="text"]::placeholder {
 
 canvas#spectrum {
   width: 100%;
-  height: 100px;
-  background: #001a00;
-  border: 1px solid #00ff41;
-  box-shadow: inset 0 0 20px rgba(0, 255, 65, 0.2);
+  height: 84px;
+  background: var(--canvas-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
 }
 
 .tip {
-  color: #00ff4199;
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  margin-top: 6px;
+  color: var(--text-dim);
+  font-size: 11px;
+  margin-top: 2px;
+  grid-column: 1 / -1;
 }
 
 @media (max-width: 900px) {
-  .main-area {
-    flex-direction: column;
-  }
-
+  .main-area { flex-direction: column; }
   .sidebar {
     width: 100%;
+    max-height: 180px;
     border-left: none;
-    border-top: 2px solid #00ff41;
-    box-shadow: inset 0 0 20px rgba(0, 255, 65, 0.12);
+    border-top: 1px solid var(--border);
   }
 }
 </style>

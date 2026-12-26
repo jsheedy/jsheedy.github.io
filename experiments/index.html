@@ -2,124 +2,489 @@
 <html lang="en">
 <head>
 	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width,initial-scale=1">
-	<title>experiments</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Experiments — Interactive Algorithms &amp; Simulations</title>
+	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e131d'/%3E%3Cpath d='M8 22L16 8l8 14H8z' fill='none' stroke='%2322d3ee' stroke-width='2.5' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='17' r='2.5' fill='%2310b981'/%3E%3C/svg%3E">
 	<link rel="stylesheet" href="styles/terminal-theme.css">
 	<style>
-		/* Experiment-specific overrides and styles */
+		html, body {
+			height: auto;
+			min-height: 100vh;
+			overflow-x: hidden;
+			overflow-y: auto;
+		}
 
 		body {
-			overflow: auto; /* Allow scrolling for index page */
+			background:
+				radial-gradient(ellipse 80% 50% at 50% -10%, rgba(34, 211, 238, 0.09), transparent 65%),
+				radial-gradient(ellipse 50% 40% at 85% 15%, rgba(16, 185, 129, 0.06), transparent 60%),
+				var(--bg);
 		}
 
-		html,body {
-			height: 100%;
+		.hero {
+			border-bottom: 1px solid var(--border);
+			background: rgba(10, 14, 23, 0.72);
+			backdrop-filter: blur(14px);
+			position: sticky;
+			top: 0;
+			z-index: 30;
 		}
 
-		.title-bar {
-			padding: 18px 24px; /* Custom padding for index */
+		.hero-inner {
+			max-width: 1320px;
+			margin: 0 auto;
+			padding: 20px 28px;
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: space-between;
+			gap: 16px 24px;
 		}
 
-		.title-text {
-			font-size: 36px; /* Larger title for index */
+		.brand {
+			display: flex;
+			align-items: center;
+			gap: 14px;
 		}
 
-		.subtitle {
-			margin-top: 6px;
+		.brand-mark {
+			width: 38px;
+			height: 38px;
+			border-radius: 10px;
+			background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(16, 185, 129, 0.14));
+			border: 1px solid rgba(34, 211, 238, 0.35);
+			display: grid;
+			place-items: center;
+			flex-shrink: 0;
+		}
+
+		.brand h1 {
+			font-size: 20px;
+			font-weight: 650;
+			letter-spacing: -0.01em;
+			color: var(--text-strong);
+			line-height: 1.2;
+		}
+
+		.brand p {
+			font-size: 12.5px;
+			color: var(--text-muted);
+			margin-top: 2px;
+		}
+
+		.toolbar {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			flex-wrap: wrap;
+		}
+
+		.search-box {
+			position: relative;
+		}
+
+		.search-box input {
+			width: 240px;
+			padding: 8px 34px 8px 12px;
+			font-family: var(--font-sans);
+			font-size: 13px;
+			background: var(--surface-2);
+			border: 1px solid var(--border-strong);
+			border-radius: 8px;
+			color: var(--text);
+		}
+
+		.search-box input::placeholder {
+			color: var(--text-dim);
+		}
+
+		.search-kbd {
+			position: absolute;
+			right: 9px;
+			top: 50%;
+			transform: translateY(-50%);
+			font-family: var(--font-mono);
+			font-size: 10px;
+			color: var(--text-dim);
+			border: 1px solid var(--border);
+			border-radius: 4px;
+			padding: 1px 5px;
+			pointer-events: none;
+		}
+
+		.count-pill {
+			font-family: var(--font-mono);
+			font-size: 11px;
+			color: var(--accent);
+			background: var(--accent-soft);
+			border: 1px solid rgba(34, 211, 238, 0.25);
+			padding: 6px 10px;
+			border-radius: 999px;
+			font-variant-numeric: tabular-nums;
+			white-space: nowrap;
+		}
+
+		.filters-bar {
+			max-width: 1320px;
+			width: 100%;
+			margin: 0 auto;
+			padding: 18px 28px 6px;
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px;
+		}
+
+		.filter-btn {
+			padding: 6px 13px;
+			border-radius: 999px;
+			font-size: 12px;
+			font-weight: 500;
+			background: var(--surface);
+			color: var(--text-muted);
+			border: 1px solid var(--border);
+			cursor: pointer;
+			transition: all 0.15s ease;
+		}
+
+		.filter-btn:hover {
+			color: var(--text-strong);
+			border-color: var(--border-strong);
+			background: var(--surface-2);
+			box-shadow: none;
+		}
+
+		.filter-btn.active {
+			background: var(--accent-soft);
+			color: var(--accent);
+			border-color: rgba(34, 211, 238, 0.45);
 		}
 
 		main {
 			flex: 1;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			padding: 32px;
+			width: 100%;
+			max-width: 1320px;
+			margin: 0 auto;
+			padding: 16px 28px 48px;
 		}
 
 		.experiment-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+			gap: 16px;
+			width: 100%;
+		}
+
+		.exp-card {
+			position: relative;
 			display: flex;
 			flex-direction: column;
-			flex-wrap: wrap;
-			gap: 20px;
-			width: 100%;
-			max-width: 980px;
-			align-content: flex-start;
-			max-height: 70vh;
+			gap: 10px;
+			padding: 18px 18px 16px;
+			background: linear-gradient(180deg, rgba(20, 27, 41, 0.82) 0%, rgba(14, 19, 29, 0.92) 100%);
+			border: 1px solid var(--border);
+			border-radius: var(--radius-lg);
+			text-decoration: none;
+			color: var(--text);
+			transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+			overflow: hidden;
 		}
 
-		.exp-link {
+		.exp-card::before {
+			content: "";
+			position: absolute;
+			inset: 0 0 auto 0;
+			height: 2px;
+			background: linear-gradient(90deg, transparent, var(--card-accent, var(--accent)), transparent);
+			opacity: 0;
+			transition: opacity 0.2s ease;
+		}
+
+		.exp-card:hover,
+		.exp-card:focus-visible {
+			transform: translateY(-2px);
+			border-color: rgba(34, 211, 238, 0.42);
+			background: linear-gradient(180deg, rgba(26, 35, 54, 0.92) 0%, rgba(16, 22, 34, 0.96) 100%);
+			box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(34, 211, 238, 0.12);
+			outline: none;
+		}
+
+		.exp-card:hover::before,
+		.exp-card:focus-visible::before {
+			opacity: 1;
+		}
+
+		.exp-card.hidden {
+			display: none;
+		}
+
+		.card-top {
 			display: flex;
 			align-items: center;
-			justify-content: center;
-			background: #001a00;
-			color: #00ff41;
-			border: 3px solid #00ff41;
-			padding: 32px 18px;
-			text-decoration: none;
-			font-weight: bold;
+			justify-content: space-between;
+			gap: 10px;
+		}
+
+		.card-icon {
+			width: 34px;
+			height: 34px;
+			border-radius: 8px;
+			background: rgba(34, 211, 238, 0.08);
+			border: 1px solid rgba(34, 211, 238, 0.18);
+			display: grid;
+			place-items: center;
+			color: var(--card-accent, var(--accent));
+			flex-shrink: 0;
+		}
+
+		.card-badge {
+			font-family: var(--font-mono);
+			font-size: 10px;
+			letter-spacing: 0.06em;
 			text-transform: uppercase;
-			letter-spacing: 2px;
-			font-size: 20px;
-			border-radius: 6px;
-			box-shadow: 0 0 18px rgba(0,255,65,0.18);
-			transition: all 0.18s ease;
-			min-height: 96px;
+			color: var(--text-dim);
+			background: rgba(148, 163, 184, 0.08);
+			border: 1px solid var(--border);
+			padding: 3px 8px;
+			border-radius: 999px;
+		}
+
+		.card-title {
+			font-size: 15.5px;
+			font-weight: 600;
+			color: var(--text-strong);
+			letter-spacing: -0.01em;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px;
+		}
+
+		.card-arrow {
+			color: var(--text-dim);
+			font-size: 14px;
+			transition: transform 0.15s ease, color 0.15s ease;
+		}
+
+		.exp-card:hover .card-arrow {
+			transform: translateX(3px);
+			color: var(--accent);
+		}
+
+		.card-desc {
+			font-size: 12.5px;
+			line-height: 1.5;
+			color: var(--text-muted);
+			flex: 1;
+		}
+
+		.card-meta {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			flex-wrap: wrap;
+			margin-top: 2px;
+		}
+
+		.tag {
+			font-family: var(--font-mono);
+			font-size: 10px;
+			color: var(--text-dim);
+			padding: 2px 7px;
+			border-radius: 4px;
+			background: rgba(15, 23, 42, 0.7);
+			border: 1px solid rgba(148, 163, 184, 0.1);
+		}
+
+		.empty-state {
+			display: none;
 			text-align: center;
-			width: 280px;
+			padding: 64px 20px;
+			color: var(--text-muted);
+			font-size: 14px;
 		}
 
-		.exp-link:hover, .exp-link:focus {
-			background: #00ff41;
-			color: #001;
-			box-shadow: 0 0 30px #00ff41;
-			transform: translateY(-4px);
+		.empty-state.visible {
+			display: block;
 		}
-
-		.exp-link:active { transform: translateY(-2px) scale(.99); }
 
 		footer {
-			padding: 12px 18px;
+			padding: 16px 28px;
 			text-align: center;
-			color: #00ff4199;
-			font-size: 13px;
-			border-top: 1px solid rgba(0,255,65,0.06);
+			color: var(--text-dim);
+			font-size: 12px;
+			border-top: 1px solid var(--border);
+		}
+
+		footer a {
+			color: var(--text-muted);
+			text-decoration: none;
+			transition: color 0.15s ease;
+		}
+
+		footer a:hover {
+			color: var(--accent);
+		}
+
+		@media (max-width: 640px) {
+			.hero-inner, .filters-bar, main { padding-left: 16px; padding-right: 16px; }
+			.search-box input { width: 100%; }
+			.toolbar { width: 100%; }
+			.search-box { flex: 1; }
 		}
 	</style>
 </head>
 <body>
-	<div class="title-bar">
-		<div class="title-text">EXPERIMENTS</div>
-		<div class="subtitle">Click an experiment to open it</div>
-	</div>
+	<header class="hero">
+		<div class="hero-inner">
+			<div class="brand">
+				<div class="brand-mark" aria-hidden="true">
+					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<polygon points="12 3 21 19 3 19"/>
+						<circle cx="12" cy="14" r="2.2" fill="#10b981" stroke="none"/>
+					</svg>
+				</div>
+				<div>
+					<h1>Algorithms &amp; Simulations Lab</h1>
+					<p>Interactive visual demonstrations of data structures, computational geometry, physics &amp; signal processing</p>
+				</div>
+			</div>
+
+			<div class="toolbar">
+				<div class="search-box">
+					<input type="search" id="searchInput" placeholder="Filter experiments..." aria-label="Filter experiments">
+					<span class="search-kbd">/</span>
+				</div>
+				<span class="count-pill" id="countPill">24 demos</span>
+			</div>
+		</div>
+	</header>
+
+	<nav class="filters-bar" aria-label="Filter by category">
+		<button class="filter-btn active" data-cat="all">All</button>
+		<button class="filter-btn" data-cat="spatial">Spatial &amp; Geometry</button>
+		<button class="filter-btn" data-cat="physics">Physics &amp; Simulation</button>
+		<button class="filter-btn" data-cat="graphs">Graphs &amp; Trees</button>
+		<button class="filter-btn" data-cat="signal">Math, Curves &amp; Signal</button>
+		<button class="filter-btn" data-cat="graphics">3D &amp; Shaders</button>
+	</nav>
 
 	<main>
-		<div class="experiment-grid">
-			<a class="exp-link" href="boids.html">boids</a>
-			<a class="exp-link" href="collide-o-scope.html">collide-o-scope</a>
-			<a class="exp-link" href="collide-o-scope-rs/">collide-o-scope wasm/rust</a>
-			<a class="exp-link" href="bezier.html">bezier</a>
-			<a class="exp-link" href="pathfinding.html">pathfinding</a>
-			<a class="exp-link" href="dla.html">DLA / Brownian Tree</a>
-			<a class="exp-link" href="barnes-hut-galaxy.html">barnes-hut galaxy</a>
-			<a class="exp-link" href="fft-audio-visualizer.html">fft audio</a>
-			<a class="exp-link" href="fourier-epicycles.html">fourier epicycles</a>
-			<a class="exp-link" href="perlin-noise.html">perlin noise</a>
-			<a class="exp-link" href="quadtree-viewer.html">quadtree-viewer</a>
-			<a class="exp-link" href="ray-marching.html">ray marching</a>
-			<a class="exp-link" href="kd-tree-nearest-neighbor.html">kd-tree nearest</a>
-			<a class="exp-link" href="trees.html">trees</a>
-			<a class="exp-link" href="voronoi.html">voronoi</a>
-			<a class="exp-link" href="delaunay-triangulation.html">delaunay</a>
-			<a class="exp-link" href="webgpu/sphere/">webgpu sphere</a>
-			<a class="exp-link" href="zorder-spatial-query.html">zorder-spatial-query</a>
-			<a class="exp-link" href="runge-kutta-explorer.html">runge-kutta</a>
-			<a class="exp-link" href="sorting-algorithms.html">sorting algorithms</a>
-			<a class="exp-link" href="verlet-soft-body.html">verlet soft body physics</a>
-			<a class="exp-link" href="path-planning.html">path planning</a>
-			<a class="exp-link" href="space-path-planning.html">space path planning</a>
-		</div>
+		<div class="experiment-grid" id="grid"></div>
+		<div class="empty-state" id="emptyState">No experiments match your filter.</div>
 	</main>
 
-	<footer>Local experiments — <a href="/" style="color:inherit; text-decoration:underline;">home</a></footer>
+	<footer>
+		Interactive CS Experiments · <a href="/">jsheedy.github.io</a>
+	</footer>
+
+	<script>
+		const ICONS = {
+			spatial: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="12" y1="12" x2="21" y2="12"/><line x1="16.5" y1="12" x2="16.5" y2="21"/></svg>',
+			physics: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(30 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-30 12 12)"/></svg>',
+			graphs: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><line x1="10.8" y1="7.2" x2="6.2" y2="15.8"/><line x1="13.2" y1="7.2" x2="17.8" y2="15.8"/><line x1="7.5" y1="18" x2="16.5" y2="18"/></svg>',
+			signal: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12c2-7 4-7 6 0s4 7 6 0 4-7 8 0"/></svg>',
+			graphics: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><polyline points="3.3 7 12 12 20.7 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg>'
+		};
+
+		const ACCENTS = {
+			spatial: '#22d3ee',
+			physics: '#10b981',
+			graphs: '#818cf8',
+			signal: '#f59e0b',
+			graphics: '#38bdf8'
+		};
+
+		const EXPERIMENTS = [
+			{ href: 'boids.html', title: 'Boids Flocking', cat: 'physics', tech: 'Canvas 2D', desc: 'Emergent flocking via separation, alignment, and cohesion accelerated with Z-order spatial sorting.', tags: ['Morton Code', 'O(n log n)', 'Flocking'] },
+			{ href: 'collide-o-scope.html', title: 'Collide-O-Scope', cat: 'physics', tech: 'Canvas 2D', desc: 'Elastic particle collisions comparing Z-order curves, uniform grids, and live energy histograms.', tags: ['Z-Order', 'Uniform Grid', 'Collisions'] },
+			{ href: 'collide-o-scope-rs/', title: 'Collide-O-Scope WASM', cat: 'physics', tech: 'Rust · WASM', desc: 'High-throughput particle collision engine compiled from Rust to WebAssembly for tens of thousands of bodies.', tags: ['WebAssembly', 'Rust', 'Morton Code'] },
+			{ href: 'barnes-hut-galaxy.html', title: 'Barnes-Hut Galaxy', cat: 'physics', tech: 'Canvas 2D', desc: 'N-body gravitational galaxy collision using quadtree multipole approximation with adjustable θ accuracy.', tags: ['N-Body', 'Quadtree', 'O(n log n)'] },
+			{ href: 'verlet-soft-body.html', title: 'Verlet Soft Body Physics', cat: 'physics', tech: 'Canvas 2D', desc: 'Position-based Verlet integration with distance constraints, cloth tearing, jello, chains, and spatial hashing.', tags: ['Verlet', 'Constraints', 'Spatial Hash'] },
+			{ href: 'dla.html', title: 'DLA / Brownian Tree', cat: 'physics', tech: 'Canvas 2D', desc: 'Diffusion-Limited Aggregation growing branching fractal clusters from stochastic random-walk particles.', tags: ['Fractals', 'Random Walk', 'Growth'] },
+			{ href: 'pathfinding.html', title: 'Pathfinding Visualizer', cat: 'graphs', tech: 'Canvas 2D', desc: 'Side-by-side race of Dijkstra, A*, BFS, Greedy Best-First, Bidirectional Search, and Jump Point Search.', tags: ['A*', 'Dijkstra', 'JPS', 'Maze'] },
+			{ href: 'trees.html', title: 'Tree Data Structures', cat: 'graphs', tech: 'Canvas 2D', desc: 'Interactive BST, Red-Black Tree, AVL, B-Tree, Skip List, Segment Tree, Trie, and Union-Find side by side.', tags: ['AVL', 'Red-Black', 'Segment Tree'] },
+			{ href: 'sorting-algorithms.html', title: 'Sorting Algorithms', cat: 'graphs', tech: 'Canvas 2D', desc: '31 sorting algorithms from Merge, Quick, Tim, and Radix Sort to exotic sorts, with single and grid race views.', tags: ['31 Sorts', 'Comparisons', 'Grid Race'] },
+			{ href: 'kd-tree-nearest-neighbor.html', title: 'K-d Tree Nearest Neighbor', cat: 'spatial', tech: 'Canvas 2D', desc: 'Binary space-partitioning planes with live k-nearest neighbor pruning and synchronized tree diagram.', tags: ['K-d Tree', 'k-NN', 'Spatial'] },
+			{ href: 'voronoi.html', title: 'Voronoi Diagrams', cat: 'spatial', tech: 'Canvas 2D', desc: 'Interactive Voronoi tessellation computed via Delaunay duality with draggable sites and distance fields.', tags: ['Voronoi', 'Delaunay', 'Geometry'] },
+			{ href: 'delaunay-triangulation.html', title: 'Delaunay Triangulation', cat: 'spatial', tech: 'Canvas 2D', desc: 'Incremental Bowyer-Watson triangulation with circumcircle inspection, Voronoi dual, and animated construction.', tags: ['Bowyer-Watson', 'Circumcircles', 'Mesh'] },
+			{ href: 'quadtree-viewer.html', title: 'Quadtree Force Graph', cat: 'spatial', tech: 'Canvas 2D', desc: 'Real-time quadtree spatial partitioning over attraction/repulsion particle clusters with mouse query bounds.', tags: ['Quadtree', 'Force Graph', 'Spatial'] },
+			{ href: 'quadtree.html', title: 'Quadtree Collision Lab', cat: 'spatial', tech: 'Canvas 2D', desc: 'Visual quadtree subdivision highlighting dynamic capacity splits and real-time broad-phase collision checks.', tags: ['Quadtree', 'Broad Phase', 'Collisions'] },
+			{ href: 'zorder-spatial-query.html', title: 'Z-Order Spatial Query', cat: 'spatial', tech: 'Canvas 2D', desc: 'Explore Morton bit-interleaving locality by hovering 2D cells and inspecting contiguous 1D Z-code ranges.', tags: ['Morton Curve', 'Bit Interleave', 'Locality'] },
+			{ href: 'bezier.html', title: 'Bezier Curves', cat: 'signal', tech: 'Canvas 2D', desc: 'Interactive quadratic and cubic Bezier curves with live animated De Casteljau recursive interpolation.', tags: ['De Casteljau', 'Splines', 'Lerp'] },
+			{ href: 'fourier-epicycles.html', title: 'Fourier Epicycles', cat: 'signal', tech: 'Canvas 2D', desc: 'Discrete Fourier Transform reconstructing custom drawn paths and shapes from rotating harmonic vectors.', tags: ['DFT', 'Harmonics', 'Drawing'] },
+			{ href: 'fft-audio-visualizer.html', title: 'FFT Audio Visualizer', cat: 'signal', tech: 'Web Audio', desc: 'Real-time Fast Fourier Transform bars, radial spectrum, waveform, and spectrogram with synth & piano modes.', tags: ['FFT', '3-Band EQ', 'Spectrogram'] },
+			{ href: 'perlin-noise.html', title: 'Perlin & Simplex Noise', cat: 'signal', tech: 'Canvas 2D', desc: 'Procedural Perlin and Simplex noise layered with Fractal Brownian Motion (fBm), octaves, and color maps.', tags: ['fBm', 'Simplex', 'Procedural'] },
+			{ href: 'runge-kutta-explorer.html', title: 'Runge-Kutta ODE Explorer', cat: 'signal', tech: 'Canvas 2D', desc: 'Compare Euler, RK2, and RK4 numerical integrators on pendulums, Lorenz attractors, orbits, and phase space.', tags: ['RK4', 'Euler', 'Chaos', 'ODE'] },
+			{ href: 'ray-marching.html', title: 'Ray Marching & SDFs', cat: 'graphics', tech: 'WebGL', desc: 'Real-time fragment-shader Signed Distance Fields with smooth CSG blending, soft shadows, and ambient occlusion.', tags: ['SDF', 'GLSL', 'Soft Shadows'] },
+			{ href: 'webgpu/sphere/', title: '3D Geodesic Icosphere', cat: 'graphics', tech: 'WebGL2', desc: 'Recursive golden-ratio icosahedron subdivision with shaded faces, wireframe edges, vertex cloud, and orbit camera.', tags: ['Icosphere', 'WebGL2', '3D Mesh'] },
+			{ href: 'path-planning.html', title: '3D Potential Field Flight', cat: 'graphics', tech: 'Three.js', desc: 'Autonomous 3D ship navigating procedural obstacle fields with repulsive potential fields and Catmull-Rom splines.', tags: ['Potential Fields', 'Catmull-Rom', '3D'] },
+			{ href: 'space-path-planning.html', title: 'Gravity Perturbed Trajectory', cat: 'graphics', tech: 'Three.js', desc: 'Compare obstacle-avoiding planned spline routes against actual flight paths perturbed by asteroid gravity wells.', tags: ['Orbital Perturbation', 'PD Control', '3D'] }
+		];
+
+		const grid = document.getElementById('grid');
+		const searchInput = document.getElementById('searchInput');
+		const countPill = document.getElementById('countPill');
+		const emptyState = document.getElementById('emptyState');
+		const filterBtns = document.querySelectorAll('.filter-btn');
+
+		let activeCat = 'all';
+
+		grid.innerHTML = EXPERIMENTS.map((exp, idx) => `
+			<a class="exp-card" href="${exp.href}" data-cat="${exp.cat}" data-idx="${idx}" style="--card-accent: ${ACCENTS[exp.cat]}">
+				<div class="card-top">
+					<div class="card-icon">${ICONS[exp.cat]}</div>
+					<span class="card-badge">${exp.tech}</span>
+				</div>
+				<div class="card-title">
+					<span>${exp.title}</span>
+					<span class="card-arrow" aria-hidden="true">→</span>
+				</div>
+				<div class="card-desc">${exp.desc}</div>
+				<div class="card-meta">
+					${exp.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+				</div>
+			</a>
+		`).join('');
+
+		const cards = [...document.querySelectorAll('.exp-card')];
+
+		function applyFilter() {
+			const q = searchInput.value.trim().toLowerCase();
+			let shown = 0;
+			cards.forEach((card, i) => {
+				const exp = EXPERIMENTS[i];
+				const matchCat = activeCat === 'all' || exp.cat === activeCat;
+				const haystack = `${exp.title} ${exp.desc} ${exp.tech} ${exp.tags.join(' ')}`.toLowerCase();
+				const matchQuery = !q || haystack.includes(q);
+				const visible = matchCat && matchQuery;
+				card.classList.toggle('hidden', !visible);
+				if (visible) shown++;
+			});
+			countPill.textContent = `${shown} ${shown === 1 ? 'demo' : 'demos'}`;
+			emptyState.classList.toggle('visible', shown === 0);
+		}
+
+		filterBtns.forEach(btn => {
+			btn.addEventListener('click', () => {
+				filterBtns.forEach(b => b.classList.remove('active'));
+				btn.classList.add('active');
+				activeCat = btn.dataset.cat;
+				applyFilter();
+			});
+		});
+
+		searchInput.addEventListener('input', applyFilter);
+
+		document.addEventListener('keydown', (e) => {
+			if (e.key === '/' && document.activeElement !== searchInput) {
+				e.preventDefault();
+				searchInput.focus();
+			} else if (e.key === 'Escape' && document.activeElement === searchInput) {
+				searchInput.value = '';
+				searchInput.blur();
+				applyFilter();
+			}
+		});
+	</script>
 </body>
 </html>

@@ -3,329 +3,513 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WebGL Sphere</title>
+    <title>3D Icosphere — WebGL2 Renderer</title>
+	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e131d'/%3E%3Cpath d='M8 22L16 8l8 14H8z' fill='none' stroke='%2322d3ee' stroke-width='2.5' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='17' r='2.5' fill='%2310b981'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="../../styles/terminal-theme.css">
     <style>
-        /* Canvas specific styling */
-        #canvas {
-            image-rendering: pixelated;
-        }
-
-        /* Prevent right-click menu on canvas */
         #canvas {
             -webkit-user-select: none;
             -moz-user-select: none;
             user-select: none;
+            cursor: grab;
+        }
+        #canvas:active { cursor: grabbing; }
+
+        .sphere-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 16px 24px;
+            padding: 14px 20px;
         }
 
-        /* Help panel full width */
-        .help-panel {
-            grid-column: 1 / -1;
+        .sphere-controls .stats {
+            margin: 0;
+            padding: 0 20px 0 0;
+            border-bottom: none;
+            border-right: 1px solid var(--border, rgba(148,163,184,0.16));
+            min-width: 240px;
         }
 
-        select {
-            background: #001a00;
-            color: #00ff41;
-            border: 2px solid #00ff41;
-            padding: 8px 12px;
+        .sphere-controls .control-group {
+            min-width: 150px;
+            flex: 1 1 150px;
+            max-width: 220px;
+        }
+
+        .render-modes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .render-modes label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
             cursor: pointer;
-            font-family: 'Courier New', monospace;
+            margin: 0;
+        }
+
+        .sphere-controls .button-group {
+            flex: 0 0 auto;
+            display: flex;
+            gap: 8px;
+        }
+
+        .hint-pill {
+            position: fixed;
+            bottom: 92px;
+            left: 16px;
+            padding: 6px 12px;
             font-size: 11px;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            box-shadow: 0 0 10px rgba(0, 255, 65, 0.3);
-            outline: none;
-        }
-
-        select:hover {
-            background: #002200;
-            box-shadow: 0 0 15px rgba(0, 255, 65, 0.5);
-        }
-
-        select option {
-            background: #001a00;
-            color: #00ff41;
+            border-radius: 6px;
+            background: var(--surface-overlay, rgba(15, 19, 27, 0.82));
+            border: 1px solid var(--border, rgba(148, 163, 184, 0.18));
+            color: var(--text-muted, #94a3b8);
+            pointer-events: none;
+            backdrop-filter: blur(8px);
         }
     </style>
 </head>
 <body>
     <div class="title-bar">
         <a href="../../index.html" class="back-link">Experiments</a>
-        <div class="title-text">WEBGL SPHERE</div>
-        <div class="title-subtitle">ICOSPHERE POINT CLOUD RENDERER</div>
+        <div class="title-text">3D Icosphere</div>
+        <div class="title-subtitle">Subdivided Geodesic Mesh &amp; Point Cloud (WebGL2)</div>
     </div>
 
     <canvas id="canvas"></canvas>
+    <div class="hint-pill">Left drag: Orbit · Right drag: Pan · Scroll: Zoom</div>
 
-    <div class="control-panel">
+    <div class="control-panel sphere-controls">
         <div class="stats">
             <div class="stat">
                 <div class="stat-value" id="vertexCount">162</div>
                 <div class="stat-label">Vertices</div>
             </div>
             <div class="stat">
-                <div class="stat-value" id="fps">60</div>
-                <div class="stat-label">FPS</div>
+                <div class="stat-value" id="faceCount">320</div>
+                <div class="stat-label">Triangles</div>
             </div>
             <div class="stat">
-                <div class="stat-value" id="subdivisions">2</div>
-                <div class="stat-label">Subdivisions</div>
+                <div class="stat-value" id="fps">60</div>
+                <div class="stat-label">FPS</div>
             </div>
         </div>
 
         <div class="control-group">
-            <label>Subdivisions: <span class="value-display" id="subdivisionsValue">2</span></label>
+            <label>Subdivisions <span class="value-display" id="subdivisionsValue">2</span></label>
             <input type="range" id="subdivisionsSlider" min="0" max="5" value="2" step="1">
         </div>
 
         <div class="control-group">
-            <label>Rotation Speed: <span class="value-display" id="rotationValue">0.5</span></label>
+            <label>Rotation <span class="value-display" id="rotationValue">0.5</span></label>
             <input type="range" id="rotationSlider" min="0" max="2" value="0.5" step="0.1">
         </div>
 
         <div class="control-group">
-            <label>Camera Distance: <span class="value-display" id="distanceValue">5.0</span></label>
-            <input type="range" id="distanceSlider" min="2" max="20" value="5" step="0.5">
+            <label>Distance <span class="value-display" id="distanceValue">4.5</span></label>
+            <input type="range" id="distanceSlider" min="2" max="12" value="4.5" step="0.25">
+        </div>
+
+        <div class="render-modes">
+            <label><input type="checkbox" id="renderFaces" checked> Faces</label>
+            <label><input type="checkbox" id="renderWireframe" checked> Wireframe</label>
+            <label><input type="checkbox" id="renderVertices"> Vertices</label>
         </div>
 
         <div class="button-group">
-            <button id="resetBtn">Reset Camera</button>
-            <button id="pauseBtn">Pause Rotation</button>
-        </div>
-
-        <div class="control-group">
-            <label style="display: block; margin-bottom: 8px;">Render Mode:</label>
-            <label style="display: block; margin-bottom: 4px;">
-                <input type="checkbox" id="renderFaces" checked> Faces (Solid)
-            </label>
-            <label style="display: block; margin-bottom: 4px;">
-                <input type="checkbox" id="renderWireframe"> Wireframe (Mesh)
-            </label>
-            <label style="display: block; margin-bottom: 4px;">
-                <input type="checkbox" id="renderVertices"> Vertices (Points)
-            </label>
-        </div>
-
-        <div class="help-panel">
-            <h3>Controls</h3>
-            <p>◆ Left Drag: Orbit Camera</p>
-            <p>◆ Scroll Wheel: Zoom In/Out</p>
-            <p>◆ Right Drag: Pan View</p>
-            <p>◆ Subdivisions: 0 (12 verts) to 5 (10,242 verts)</p>
+            <button id="pauseBtn">Pause</button>
+            <button id="resetBtn">Reset</button>
         </div>
     </div>
 
-    <script type="module">
-        import init, { SphereRenderer } from './pkg/webgpu_sphere.js';
-
+    <script>
         const canvas = document.getElementById('canvas');
-        const titleBar = document.querySelector('.title-bar');
-        const controlPanel = document.querySelector('.control-panel');
+        const gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
 
-        // State (declare before using)
-        let renderer;
-        let lastTime = performance.now();
-        let fps = 60;
-        let frameCount = 0;
-        let fpsTime = 0;
-
-        // Mouse state
-        let isDragging = false;
-        let isPanning = false;
-        let isPaused = false;
-
-        // Canvas resize
-        function resizeCanvas() {
-            const width = window.innerWidth;
-            const height = window.innerHeight - titleBar.offsetHeight - controlPanel.offsetHeight;
-            canvas.width = width;
-            canvas.height = height;
-            if (renderer) {
-                renderer.resize(width, height);
-            }
+        // --- Minimal 4x4 matrix helpers ---
+        function mat4Perspective(fovY, aspect, near, far) {
+            const f = 1.0 / Math.tan(fovY / 2);
+            const nf = 1 / (near - far);
+            return new Float32Array([
+                f / aspect, 0, 0, 0,
+                0, f, 0, 0,
+                0, 0, (far + near) * nf, -1,
+                0, 0, (2 * far * near) * nf, 0,
+            ]);
         }
 
+        function mat4LookAt(eye, target, up) {
+            let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
+            let len = Math.hypot(zx, zy, zz) || 1;
+            zx /= len; zy /= len; zz /= len;
+
+            let xx = up[1] * zz - up[2] * zy;
+            let xy = up[2] * zx - up[0] * zz;
+            let xz = up[0] * zy - up[1] * zx;
+            len = Math.hypot(xx, xy, xz) || 1;
+            xx /= len; xy /= len; xz /= len;
+
+            const yx = zy * xz - zz * xy;
+            const yy = zz * xx - zx * xz;
+            const yz = zx * xy - zy * xx;
+
+            return new Float32Array([
+                xx, yx, zx, 0,
+                xy, yy, zy, 0,
+                xz, yz, zz, 0,
+                -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
+                -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
+                -(zx * eye[0] + zy * eye[1] + zz * eye[2]),
+                1,
+            ]);
+        }
+
+        function mat4Mul(a, b) {
+            const out = new Float32Array(16);
+            for (let c = 0; c < 4; c++) {
+                for (let r = 0; r < 4; r++) {
+                    out[c * 4 + r] =
+                        a[0 * 4 + r] * b[c * 4 + 0] +
+                        a[1 * 4 + r] * b[c * 4 + 1] +
+                        a[2 * 4 + r] * b[c * 4 + 2] +
+                        a[3 * 4 + r] * b[c * 4 + 3];
+                }
+            }
+            return out;
+        }
+
+        // --- Golden-ratio icosphere generator ---
+        function generateIcosphere(subdivisions) {
+            const t = (1 + Math.sqrt(5)) / 2;
+            const verts = [
+                [-1,  t,  0], [ 1,  t,  0], [-1, -t,  0], [ 1, -t,  0],
+                [ 0, -1,  t], [ 0,  1,  t], [ 0, -1, -t], [ 0,  1, -t],
+                [ t,  0, -1], [ t,  0,  1], [-t,  0, -1], [-t,  0,  1],
+            ].map(v => {
+                const l = Math.hypot(v[0], v[1], v[2]);
+                return [v[0] / l, v[1] / l, v[2] / l];
+            });
+
+            let faces = [
+                [0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],
+                [1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],
+                [3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],
+                [4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1],
+            ];
+
+            for (let s = 0; s < subdivisions; s++) {
+                const midCache = new Map();
+                const getMid = (i1, i2) => {
+                    const key = i1 < i2 ? `${i1}_${i2}` : `${i2}_${i1}`;
+                    if (midCache.has(key)) return midCache.get(key);
+                    const a = verts[i1], b = verts[i2];
+                    const mx = (a[0] + b[0]) * 0.5;
+                    const my = (a[1] + b[1]) * 0.5;
+                    const mz = (a[2] + b[2]) * 0.5;
+                    const l = Math.hypot(mx, my, mz) || 1;
+                    const idx = verts.length;
+                    verts.push([mx / l, my / l, mz / l]);
+                    midCache.set(key, idx);
+                    return idx;
+                };
+                const next = [];
+                for (const [a, b, c] of faces) {
+                    const ab = getMid(a, b);
+                    const bc = getMid(b, c);
+                    const ca = getMid(c, a);
+                    next.push([a, ab, ca], [b, bc, ab], [c, ca, bc], [ab, bc, ca]);
+                }
+                faces = next;
+            }
+
+            const positions = new Float32Array(verts.length * 3);
+            for (let i = 0; i < verts.length; i++) {
+                positions[i * 3] = verts[i][0];
+                positions[i * 3 + 1] = verts[i][1];
+                positions[i * 3 + 2] = verts[i][2];
+            }
+
+            const triIndices = new Uint32Array(faces.length * 3);
+            const edgeSet = new Set();
+            const edgeList = [];
+            for (let i = 0; i < faces.length; i++) {
+                const [a, b, c] = faces[i];
+                triIndices[i * 3] = a;
+                triIndices[i * 3 + 1] = b;
+                triIndices[i * 3 + 2] = c;
+                for (const [u, v] of [[a, b], [b, c], [c, a]]) {
+                    const lo = Math.min(u, v), hi = Math.max(u, v);
+                    const k = lo * 65536 + hi;
+                    if (!edgeSet.has(k)) {
+                        edgeSet.add(k);
+                        edgeList.push(lo, hi);
+                    }
+                }
+            }
+
+            return {
+                positions,
+                triIndices,
+                edgeIndices: new Uint32Array(edgeList),
+                vertexCount: verts.length,
+                faceCount: faces.length,
+            };
+        }
+
+        // --- Camera & state ---
+        const state = {
+            subdivisions: 2,
+            rotationSpeed: 0.5,
+            distance: 4.5,
+            azimuth: 0.4,
+            elevation: 0.35,
+            target: [0, 0, 0],
+            renderFaces: true,
+            renderWireframe: true,
+            renderVertices: false,
+            isPaused: false,
+        };
+
+        let mesh = generateIcosphere(state.subdivisions);
+        let program, vao, vbo, triEbo, edgeEbo;
+        let uViewProj, uMode, uLightDir, uPointSize;
+
+        function initGL() {
+            if (!gl) return false;
+
+            const vsSource = `#version 300 es
+                layout(location = 0) in vec3 aPos;
+                uniform mat4 uViewProj;
+                uniform float uPointSize;
+                out vec3 vNormal;
+                out vec3 vPos;
+                void main() {
+                    vNormal = normalize(aPos);
+                    vPos = aPos;
+                    gl_Position = uViewProj * vec4(aPos, 1.0);
+                    gl_PointSize = uPointSize;
+                }
+            `;
+            const fsSource = `#version 300 es
+                precision highp float;
+                in vec3 vNormal;
+                in vec3 vPos;
+                uniform int uMode;
+                uniform vec3 uLightDir;
+                out vec4 fragColor;
+                void main() {
+                    float h = clamp(vPos.y * 0.5 + 0.5, 0.0, 1.0);
+                    vec3 lowCol = vec3(0.05, 0.24, 0.34);
+                    vec3 highCol = vec3(0.13, 0.83, 0.93);
+                    vec3 baseCol = mix(lowCol, highCol, h);
+                    if (uMode == 0) {
+                        vec3 n = normalize(vNormal);
+                        float diff = max(dot(n, normalize(uLightDir)), 0.0);
+                        float rim = pow(1.0 - max(dot(n, vec3(0.0, 0.0, 1.0)), 0.0), 2.5);
+                        vec3 col = baseCol * (0.28 + 0.72 * diff) + vec3(0.06, 0.35, 0.42) * rim * 0.45;
+                        fragColor = vec4(col, 1.0);
+                    } else if (uMode == 1) {
+                        fragColor = vec4(mix(vec3(0.08, 0.72, 0.65), vec3(0.56, 0.95, 1.0), h), 0.72);
+                    } else {
+                        vec2 c = gl_PointCoord - vec2(0.5);
+                        if (dot(c, c) > 0.25) discard;
+                        fragColor = vec4(0.65, 0.98, 0.95, 1.0);
+                    }
+                }
+            `;
+
+            const compile = (type, src) => {
+                const s = gl.createShader(type);
+                gl.shaderSource(s, src);
+                gl.compileShader(s);
+                return s;
+            };
+            program = gl.createProgram();
+            gl.attachShader(program, compile(gl.VERTEX_SHADER, vsSource));
+            gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fsSource));
+            gl.linkProgram(program);
+
+            uViewProj = gl.getUniformLocation(program, 'uViewProj');
+            uMode = gl.getUniformLocation(program, 'uMode');
+            uLightDir = gl.getUniformLocation(program, 'uLightDir');
+            uPointSize = gl.getUniformLocation(program, 'uPointSize');
+
+            vao = gl.createVertexArray();
+            vbo = gl.createBuffer();
+            triEbo = gl.createBuffer();
+            edgeEbo = gl.createBuffer();
+
+            uploadMesh();
+            return true;
+        }
+
+        function uploadMesh() {
+            document.getElementById('vertexCount').textContent = mesh.vertexCount.toLocaleString();
+            document.getElementById('faceCount').textContent = mesh.faceCount.toLocaleString();
+            if (!gl) return;
+            gl.bindVertexArray(vao);
+            gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+            gl.bufferData(gl.ARRAY_BUFFER, mesh.positions, gl.STATIC_DRAW);
+            gl.enableVertexAttribArray(0);
+            gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, triEbo);
+            gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.triIndices, gl.STATIC_DRAW);
+
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, edgeEbo);
+            gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.edgeIndices, gl.STATIC_DRAW);
+            gl.bindVertexArray(null);
+        }
+
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const rect = canvas.getBoundingClientRect();
+            const w = Math.max(1, Math.floor(rect.width * dpr));
+            const h = Math.max(1, Math.floor(rect.height * dpr));
+            if (canvas.width !== w || canvas.height !== h) {
+                canvas.width = w;
+                canvas.height = h;
+            }
+            if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
+        }
+
+        new ResizeObserver(resizeCanvas).observe(canvas);
         window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
 
-        // Mouse controls
+        // Pointer controls
+        let isDragging = false, isPanning = false;
         canvas.addEventListener('mousedown', (e) => {
-            if (e.button === 0) {
-                isDragging = true;
-            } else if (e.button === 2) {
-                isPanning = true;
-                e.preventDefault();
-            }
+            if (e.button === 0) isDragging = true;
+            else if (e.button === 2) { isPanning = true; e.preventDefault(); }
         });
-
-        canvas.addEventListener('mousemove', (e) => {
-            if (!renderer) return;
-
-            if (isDragging) {
-                const dx = e.movementX;
-                const dy = e.movementY;
-                renderer.orbit(dx * 0.01, dy * 0.01);
-            } else if (isPanning) {
-                const dx = e.movementX;
-                const dy = e.movementY;
-                renderer.pan(dx * 0.001, dy * 0.001);
-            }
-        });
-
-        canvas.addEventListener('mouseup', (e) => {
+        window.addEventListener('mouseup', (e) => {
             if (e.button === 0) isDragging = false;
             if (e.button === 2) isPanning = false;
         });
-
-        canvas.addEventListener('mouseleave', () => {
-            isDragging = false;
-            isPanning = false;
+        canvas.addEventListener('mousemove', (e) => {
+            if (isDragging) {
+                state.azimuth -= e.movementX * 0.008;
+                state.elevation = Math.max(-1.45, Math.min(1.45, state.elevation + e.movementY * 0.008));
+            } else if (isPanning) {
+                const panScale = state.distance * 0.0015;
+                state.target[0] -= e.movementX * panScale;
+                state.target[1] += e.movementY * panScale;
+            }
         });
-
         canvas.addEventListener('wheel', (e) => {
-            if (!renderer) return;
             e.preventDefault();
-            const delta = e.deltaY * -0.001;
-            renderer.zoom(delta);
+            state.distance = Math.max(2, Math.min(12, state.distance + e.deltaY * 0.004));
+            document.getElementById('distanceSlider').value = state.distance.toFixed(2);
+            document.getElementById('distanceValue').textContent = state.distance.toFixed(1);
         }, { passive: false });
+        canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
-        // Prevent context menu on right-click
-        canvas.addEventListener('contextmenu', (e) => {
-            e.preventDefault();
+        // Controls
+        document.getElementById('subdivisionsSlider').addEventListener('input', (e) => {
+            state.subdivisions = parseInt(e.target.value, 10);
+            document.getElementById('subdivisionsValue').textContent = state.subdivisions;
+            mesh = generateIcosphere(state.subdivisions);
+            uploadMesh();
         });
-
-        // Slider controls
-        const subdivisionsSlider = document.getElementById('subdivisionsSlider');
-        const rotationSlider = document.getElementById('rotationSlider');
-        const distanceSlider = document.getElementById('distanceSlider');
-
-        subdivisionsSlider.addEventListener('input', (e) => {
-            if (!renderer) return;
-            const value = parseInt(e.target.value);
-            renderer.set_subdivisions(value);
-            document.getElementById('subdivisionsValue').textContent = value;
-            document.getElementById('subdivisions').textContent = value;
+        document.getElementById('rotationSlider').addEventListener('input', (e) => {
+            state.rotationSpeed = parseFloat(e.target.value);
+            document.getElementById('rotationValue').textContent = state.rotationSpeed.toFixed(1);
         });
-
-        rotationSlider.addEventListener('input', (e) => {
-            if (!renderer) return;
-            const value = parseFloat(e.target.value);
-            renderer.set_rotation_speed(value);
-            document.getElementById('rotationValue').textContent = value.toFixed(1);
+        document.getElementById('distanceSlider').addEventListener('input', (e) => {
+            state.distance = parseFloat(e.target.value);
+            document.getElementById('distanceValue').textContent = state.distance.toFixed(1);
         });
+        document.getElementById('renderFaces').addEventListener('change', (e) => { state.renderFaces = e.target.checked; });
+        document.getElementById('renderWireframe').addEventListener('change', (e) => { state.renderWireframe = e.target.checked; });
+        document.getElementById('renderVertices').addEventListener('change', (e) => { state.renderVertices = e.target.checked; });
 
-        distanceSlider.addEventListener('input', (e) => {
-            if (!renderer) return;
-            const value = parseFloat(e.target.value);
-            // Zoom by calculating the delta from current distance
-            const currentDistance = 5.0; // This is approximate; ideally we'd track it
-            const targetDistance = value;
-            const delta = (targetDistance - currentDistance) / currentDistance;
-            renderer.zoom(delta);
-            document.getElementById('distanceValue').textContent = value.toFixed(1);
-        });
-
-        // Button controls
-        const resetBtn = document.getElementById('resetBtn');
         const pauseBtn = document.getElementById('pauseBtn');
-
-        resetBtn.addEventListener('click', () => {
-            if (!renderer) return;
-            renderer.reset_camera();
-            distanceSlider.value = 5;
-            document.getElementById('distanceValue').textContent = '5.0';
-        });
-
         pauseBtn.addEventListener('click', () => {
-            isPaused = !isPaused;
-            pauseBtn.textContent = isPaused ? 'Resume Rotation' : 'Pause Rotation';
-            if (!renderer) return;
-            renderer.set_rotation_speed(isPaused ? 0 : parseFloat(rotationSlider.value));
+            state.isPaused = !state.isPaused;
+            pauseBtn.textContent = state.isPaused ? 'Resume' : 'Pause';
+        });
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            state.azimuth = 0.4;
+            state.elevation = 0.35;
+            state.distance = 4.5;
+            state.target = [0, 0, 0];
+            document.getElementById('distanceSlider').value = '4.5';
+            document.getElementById('distanceValue').textContent = '4.5';
         });
 
-        // Render mode controls
-        const renderFaces = document.getElementById('renderFaces');
-        const renderWireframe = document.getElementById('renderWireframe');
-        const renderVertices = document.getElementById('renderVertices');
+        // Render loop
+        const glReady = initGL();
+        resizeCanvas();
+        let lastTime = performance.now(), frameCount = 0, fpsAccum = 0;
 
-        renderFaces.addEventListener('change', (e) => {
-            if (!renderer) return;
-            renderer.set_render_faces(e.target.checked);
-        });
+        function animate(now) {
+            const dt = Math.min((now - lastTime) * 0.001, 0.1);
+            lastTime = now;
 
-        renderWireframe.addEventListener('change', (e) => {
-            if (!renderer) return;
-            renderer.set_render_wireframe(e.target.checked);
-        });
-
-        renderVertices.addEventListener('change', (e) => {
-            if (!renderer) return;
-            renderer.set_render_vertices(e.target.checked);
-        });
-
-        // Animation loop
-        function animate(currentTime) {
-            if (!renderer) {
-                requestAnimationFrame(animate);
-                return;
-            }
-
-            const deltaTime = (currentTime - lastTime) * 0.001;
-            lastTime = currentTime;
-
-            // Calculate FPS
             frameCount++;
-            fpsTime += deltaTime;
-            if (fpsTime >= 1.0) {
-                fps = Math.round(frameCount / fpsTime);
-                document.getElementById('fps').textContent = fps;
+            fpsAccum += dt;
+            if (fpsAccum >= 0.5) {
+                document.getElementById('fps').textContent = Math.round(frameCount / fpsAccum);
                 frameCount = 0;
-                fpsTime = 0;
+                fpsAccum = 0;
             }
 
-            // Render
-            try {
-                renderer.render(deltaTime);
+            if (!state.isPaused) {
+                state.azimuth += dt * state.rotationSpeed;
+            }
 
-                // Update stats
-                const vertexCount = renderer.get_vertex_count();
-                document.getElementById('vertexCount').textContent = vertexCount.toLocaleString();
-            } catch (error) {
-                console.error('Render error:', error);
+            if (glReady) {
+                gl.viewport(0, 0, canvas.width, canvas.height);
+                gl.clearColor(0.035, 0.043, 0.063, 1.0);
+                gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+                gl.enable(gl.DEPTH_TEST);
+                gl.enable(gl.BLEND);
+                gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+                const cosE = Math.cos(state.elevation);
+                const eye = [
+                    state.target[0] + state.distance * cosE * Math.sin(state.azimuth),
+                    state.target[1] + state.distance * Math.sin(state.elevation),
+                    state.target[2] + state.distance * cosE * Math.cos(state.azimuth),
+                ];
+                const proj = mat4Perspective(Math.PI / 4, canvas.width / Math.max(1, canvas.height), 0.1, 100);
+                const view = mat4LookAt(eye, state.target, [0, 1, 0]);
+                const vp = mat4Mul(proj, view);
+
+                gl.useProgram(program);
+                gl.uniformMatrix4fv(uViewProj, false, vp);
+                gl.uniform3f(uLightDir, 0.6, 0.8, 0.5);
+                gl.uniform1f(uPointSize, Math.max(3.0, 7.0 - state.subdivisions));
+                gl.bindVertexArray(vao);
+
+                if (state.renderFaces) {
+                    gl.enable(gl.POLYGON_OFFSET_FILL);
+                    gl.polygonOffset(1.0, 1.0);
+                    gl.uniform1i(uMode, 0);
+                    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, triEbo);
+                    gl.drawElements(gl.TRIANGLES, mesh.triIndices.length, gl.UNSIGNED_INT, 0);
+                    gl.disable(gl.POLYGON_OFFSET_FILL);
+                }
+                if (state.renderWireframe) {
+                    gl.uniform1i(uMode, 1);
+                    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, edgeEbo);
+                    gl.drawElements(gl.LINES, mesh.edgeIndices.length, gl.UNSIGNED_INT, 0);
+                }
+                if (state.renderVertices) {
+                    gl.uniform1i(uMode, 2);
+                    gl.drawArrays(gl.POINTS, 0, mesh.vertexCount);
+                }
+                gl.bindVertexArray(null);
             }
 
             requestAnimationFrame(animate);
         }
 
-        // Initialize
-        async function init_app() {
-            try {
-                console.log('Starting initialization...');
-                console.log('WebGL available:', 'gpu' in navigator);
-                console.log('Canvas element:', canvas);
-                console.log('Canvas dimensions:', canvas.width, 'x', canvas.height);
-
-                console.log('Loading WASM module...');
-                await init();
-                console.log('WASM module loaded');
-
-                console.log('Creating SphereRenderer...');
-                renderer = await SphereRenderer.new('canvas');
-                console.log('WebGL Sphere initialized successfully');
-
-                // Update initial stats
-                document.getElementById('vertexCount').textContent = renderer.get_vertex_count().toLocaleString();
-
-                requestAnimationFrame(animate);
-            } catch (error) {
-                console.error('Failed to initialize WebGL:', error);
-                console.error('Error stack:', error.stack);
-                alert('Failed to initialize WebGL. Check console for details.\n\nError: ' + error.message);
-            }
-        }
-
-        init_app();
+        requestAnimationFrame(animate);
     </script>
 </body>
 </html>

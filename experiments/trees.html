@@ -4,144 +4,101 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tree Algorithms - Interactive Visualizations</title>
+	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e131d'/%3E%3Cpath d='M8 22L16 8l8 14H8z' fill='none' stroke='%2322d3ee' stroke-width='2.5' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='17' r='2.5' fill='%2310b981'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="styles/terminal-theme.css">
     <style>
-
-        #canvas {
-            display: block;
-            background: #000;
-            flex: 1;
-            width: 100%;
-            cursor: crosshair;
-            box-shadow: inset 0 0 100px rgba(0, 255, 65, 0.05);
-            animation: flicker 0.15s infinite;
-        }
-
         .main-container {
             display: flex;
             flex: 1;
+            min-height: 0;
             overflow: hidden;
         }
 
         .canvas-wrapper {
             flex: 1;
+            min-width: 0;
             display: flex;
             flex-direction: column;
             position: relative;
         }
 
-        .sidebar {
-            background: linear-gradient(180deg, #0f1e0f 0%, #071207 100%);
-            width: 280px;
-            overflow-y: auto;
-            border-right: 2px solid #00ff41;
-            box-shadow: 5px 0 30px rgba(0, 255, 65, 0.2);
-        }
-
+        .sidebar,
         .right-sidebar {
-            background: linear-gradient(180deg, #0f1e0f 0%, #071207 100%);
-            width: 280px;
+            background: var(--surface);
+            width: 268px;
+            flex-shrink: 0;
             overflow-y: auto;
-            border-left: 2px solid #00ff41;
-            box-shadow: -5px 0 30px rgba(0, 255, 65, 0.2);
-            padding: 15px;
         }
 
-        .sidebar-content {
-            padding: 20px;
-        }
+        .sidebar { border-right: 1px solid var(--border); }
+        .right-sidebar { border-left: 1px solid var(--border); padding: 16px; }
+
+        .sidebar-content { padding: 16px; }
 
         .sidebar-section {
-            padding: 15px;
-            margin-bottom: 20px;
-            border-radius: 4px;
-            border: 2px solid transparent;
-            transition: all 0.3s;
+            padding: 14px;
+            margin-bottom: 12px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: var(--surface-2);
         }
 
         .sidebar h2,
         .right-sidebar h2 {
-            font-size: 14px;
+            font-size: 11px;
+            font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 2px;
-            color: #00ff41;
-            text-shadow: 0 0 10px #00ff41;
-            margin-bottom: 15px;
-            border-bottom: 1px solid #00ff4140;
-            padding-bottom: 8px;
+            letter-spacing: 0.08em;
+            color: var(--text-strong);
+            margin-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 6px;
         }
 
         .sidebar h3 {
-            font-size: 12px;
+            font-size: 11px;
+            font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #00ff41;
-            margin-top: 15px;
-            margin-bottom: 8px;
+            letter-spacing: 0.06em;
+            color: var(--accent);
+            margin-top: 12px;
+            margin-bottom: 6px;
         }
 
         .sidebar p,
         .right-sidebar p,
         .sidebar ul {
-            font-size: 11px;
-            line-height: 1.6;
-            color: #00ff41aa;
-            margin-bottom: 12px;
+            font-size: 12px;
+            line-height: 1.55;
+            color: var(--text-muted);
+            margin-bottom: 10px;
         }
 
-        .sidebar ul {
-            padding-left: 20px;
-        }
-
-        .sidebar li {
-            margin-bottom: 4px;
-        }
+        .sidebar ul { padding-left: 16px; }
+        .sidebar li { margin-bottom: 4px; }
 
         .complexity {
-            font-family: 'Courier New', monospace;
-            font-size: 10px;
-            color: #00ff41;
-            background: #001a00;
-            padding: 4px 8px;
-            border-radius: 3px;
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            color: var(--accent);
+            background: var(--accent-soft);
+            border: 1px solid rgba(34, 211, 238, 0.25);
+            padding: 3px 8px;
+            border-radius: 4px;
             display: inline-block;
-            margin-right: 8px;
+            margin-right: 6px;
             margin-bottom: 4px;
         }
 
-        .control-group {
-            margin-bottom: 20px;
-        }
-
-        .control-group label {
-            display: block;
-            margin-bottom: 8px;
-        }
-
+        .control-group { margin-bottom: 14px; }
+        .control-group label { display: block; margin-bottom: 6px; }
         .control-group select,
         .control-group input[type="text"],
-        .control-group input[type="number"] {
-            width: 100%;
-            background: #001a00;
-            color: #00ff41;
-            border: 2px solid #00ff41;
-            padding: 8px;
-            font-family: 'Courier New', monospace;
-            font-size: 12px;
-            box-shadow: 0 0 10px rgba(0, 255, 65, 0.2);
-            outline: none;
-        }
+        .control-group input[type="number"] { width: 100%; }
 
-        .control-group select:focus,
-        .control-group input:focus {
-            box-shadow: 0 0 20px rgba(0, 255, 65, 0.4);
-        }
+        .value-display { margin-top: 2px; }
 
-        .value-display {
-            margin-top: 4px;
-        }
-
-        button {
+        .right-sidebar button {
             width: 100%;
             margin-bottom: 8px;
         }
@@ -153,93 +110,70 @@
             margin-bottom: 8px;
         }
 
-        .button-group button {
-            margin-bottom: 0;
-        }
+        .button-group button { margin-bottom: 0; }
 
         .stats {
-            margin-top: 20px;
-            padding: 15px;
-            background: #001a00;
-            border: 2px solid #00ff41;
-            border-radius: 4px;
-            box-shadow: 0 0 20px rgba(0, 255, 65, 0.2);
+            margin-top: 14px;
+            padding: 12px;
+            display: block;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
         }
 
-        .stats h2 {
-            margin-bottom: 12px;
-        }
+        .stats h2 { margin-bottom: 10px; }
 
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
+            gap: 8px;
         }
 
         .stat {
             text-align: center;
             padding: 8px;
-            background: #0a0e0a;
-            border-radius: 3px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
         }
 
-        .stat-value {
-            font-size: 18px;
-        }
+        .stat-value { font-size: 16px; }
 
         .algo-controls {
             display: none;
             margin-top: 10px;
-            padding: 15px;
-            background: #001a00;
-            border: 2px solid #00ff4144;
-            border-radius: 4px;
+            padding: 12px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
         }
 
-        .algo-controls.active {
-            display: block;
-        }
-
-        .algo-controls h3 {
-            font-size: 11px;
-            margin-bottom: 12px;
-            color: #00ff41;
-        }
+        .algo-controls.active { display: block; }
+        .algo-controls h3 { font-size: 11px; margin-bottom: 10px; color: var(--accent); }
 
         .message-overlay {
             position: absolute;
-            top: 20px;
+            bottom: 20px;
             left: 50%;
             transform: translateX(-50%);
-            background: rgba(0, 26, 0, 0.95);
-            border: 2px solid #00ff41;
-            padding: 15px 30px;
-            border-radius: 4px;
-            box-shadow: 0 0 30px rgba(0, 255, 65, 0.5);
-            font-size: 14px;
+            background: rgba(15, 20, 30, 0.92);
+            border: 1px solid rgba(34, 211, 238, 0.45);
+            padding: 10px 20px;
+            border-radius: 8px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+            font-size: 12px;
             text-align: center;
             pointer-events: none;
             opacity: 0;
-            transition: opacity 0.3s;
+            transition: opacity 0.25s;
             z-index: 100;
+            backdrop-filter: blur(8px);
         }
 
-        .message-overlay.show {
-            opacity: 1;
-        }
+        .message-overlay.show { opacity: 1; }
 
-
-        @media (max-width: 1100px) {
-            .sidebar {
-                display: none;
-            }
-        }
-
-        @media (max-width: 800px) {
-            .right-sidebar {
-                display: none;
-            }
-        }
+        @media (max-width: 1100px) { .sidebar { display: none; } }
+        @media (max-width: 800px) { .right-sidebar { display: none; } }
     </style>
 </head>
 <body>
@@ -2356,13 +2290,22 @@
                     sets.get(root).push(elem);
                 }
 
-                // Draw each set as a tree
+                // Draw each set as a tree in a responsive grid so nodes never overlap
                 const setArray = Array.from(sets.entries());
-                const setWidth = Math.min(200, (width - 100) / setArray.length);
+                const isCompact = width < 420;
+                const nodeRadius = isCompact ? 12 : 15;
+                const minCellW = isCompact ? 64 : 110;
+                const cols = Math.max(1, Math.min(setArray.length, Math.floor((width - 24) / minCellW)));
+                const rows = Math.ceil(setArray.length / cols);
+                const cellW = (width - 24) / cols;
+                const availH = Math.max(120, height - 70);
+                const cellH = Math.min(180, availH / rows);
 
                 setArray.forEach(([root, elements], setIndex) => {
-                    const startX = 50 + setIndex * setWidth + setWidth / 2;
-                    const startY = 100;
+                    const col = setIndex % cols;
+                    const row = Math.floor(setIndex / cols);
+                    const startX = 12 + col * cellW + cellW / 2;
+                    const startY = 48 + row * cellH;
 
                     // Build tree structure for this set
                     const children = new Map();
@@ -2376,9 +2319,9 @@
                         }
                     }
 
-                    // Draw tree using BFS-like layout
                     const drawn = new Set();
                     const positions = new Map();
+                    const levelStep = isCompact ? 42 : 56;
 
                     const drawNode = (node, x, y, spread) => {
                         if (drawn.has(node)) return;
@@ -2390,67 +2333,53 @@
 
                         nodeChildren.forEach((child, index) => {
                             const childX = x - spread / 2 + (index + 0.5) * childSpacing;
-                            const childY = y + 60;
+                            const childY = y + levelStep;
 
-                            // Draw edge
                             ctx.strokeStyle = colors.edge;
-                            ctx.lineWidth = 2;
+                            ctx.lineWidth = 1.75;
                             ctx.beginPath();
-                            ctx.moveTo(x, y + 15);
-                            ctx.lineTo(childX, childY - 15);
+                            ctx.moveTo(x, y + nodeRadius);
+                            ctx.lineTo(childX, childY - nodeRadius);
                             ctx.stroke();
 
-                            drawNode(child, childX, childY, spread / 2);
+                            drawNode(child, childX, childY, Math.max(28, spread * 0.65));
                         });
                     };
 
-                    // Start from root
-                    drawNode(root, startX, startY, setWidth * 0.8);
+                    drawNode(root, startX, startY, Math.max(36, cellW * 0.8));
 
-                    // Draw nodes
                     positions.forEach((pos, node) => {
                         const isRoot = node === root;
-
-                        // Check for highlight
                         const highlight = animationState.highlights.get(`uf_${node}`);
-                        let nodeColor;
-                        if (highlight) {
-                            nodeColor = highlight.color;
-                        } else {
-                            nodeColor = isRoot ? colors.node : colors.background;
-                        }
+                        const nodeColor = highlight ? highlight.color : (isRoot ? colors.node : colors.background);
 
-                        // Draw node
                         ctx.fillStyle = nodeColor;
                         ctx.beginPath();
-                        ctx.arc(pos.x, pos.y, 15, 0, Math.PI * 2);
+                        ctx.arc(pos.x, pos.y, nodeRadius, 0, Math.PI * 2);
                         ctx.fill();
 
                         ctx.strokeStyle = colors.node;
-                        ctx.lineWidth = isRoot ? 3 : 2;
+                        ctx.lineWidth = isRoot ? 2.5 : 1.5;
                         ctx.stroke();
 
-                        // Draw value
                         ctx.fillStyle = isRoot ? colors.text : colors.node;
-                        ctx.font = 'bold 12px Courier New';
+                        ctx.font = `bold ${isCompact ? 9 : 11}px ui-monospace, monospace`;
                         ctx.textAlign = 'center';
                         ctx.textBaseline = 'middle';
                         ctx.fillText(node.toString(), pos.x, pos.y);
 
-                        // Draw rank for root
-                        if (isRoot) {
+                        if (isRoot && !isCompact) {
                             ctx.fillStyle = colors.node;
-                            ctx.font = '10px Courier New';
-                            ctx.fillText(`rank:${this.rank.get(node)}`, pos.x, pos.y + 25);
+                            ctx.font = '10px ui-monospace, monospace';
+                            ctx.fillText(`r:${this.rank.get(node)}`, pos.x, pos.y + nodeRadius + 10);
                         }
                     });
                 });
 
-                // Draw legend
                 ctx.fillStyle = colors.node;
-                ctx.font = '11px Courier New';
+                ctx.font = '10px ui-monospace, monospace';
                 ctx.textAlign = 'left';
-                ctx.fillText('Each tree represents a disjoint set. Filled nodes are roots.', 20, height - 20);
+                ctx.fillText(isCompact ? 'Filled = root' : 'Each tree represents a disjoint set. Filled nodes are roots.', 12, height - 10);
             }
         }
 
@@ -2840,10 +2769,17 @@
 
         function updateStatsForAll() {
             const statsGrid = document.getElementById('statsGrid');
-            statsGrid.innerHTML = '<div class="stat"><div class="stat-value">7</div><div class="stat-label">Algorithms</div></div>';
+            const nodeCount = algorithms.bst ? algorithms.bst.nodeCount : 0;
+            statsGrid.innerHTML = `
+                <div class="stat"><div class="stat-value">6</div><div class="stat-label">Grid Views</div></div>
+                <div class="stat"><div class="stat-value">${nodeCount}</div><div class="stat-label">Shared Keys</div></div>
+            `;
         }
 
+        let suppressStartupMessages = false;
+
         function showMessage(text) {
+            if (suppressStartupMessages) return;
             const overlay = document.getElementById('messageOverlay');
             overlay.textContent = text;
             overlay.classList.add('show');
@@ -3085,20 +3021,10 @@
             setupEventListeners();
             switchToAlgorithm('all');
 
-            // Insert 50 random values into all algorithms on startup
-            const added = new Set();
-            for (let i = 0; i < 50; i++) {
-                let value;
-                let attempts = 0;
-                do {
-                    value = Math.floor(Math.random() * 1000);
-                    attempts++;
-                } while (added.has(value) && attempts < 100);
-                added.add(value);
-            }
-
-            // Insert the same values into all algorithms
-            added.forEach(value => {
+            // Seed 12 well-spaced values so all 6 trees in Grid View are crystal clear
+            suppressStartupMessages = true;
+            const initialValues = [50, 25, 75, 12, 37, 62, 88, 6, 31, 68, 94, 43];
+            initialValues.forEach(value => {
                 Object.values(algorithms).forEach(algo => {
                     if (algo && algo.id !== 'btree' && algo.id !== 'trie') {
                         algo.insert(value);
@@ -3106,10 +3032,24 @@
                 });
             });
 
-            // Seed the search value with a random value from the set
-            const valuesArray = Array.from(added);
-            const randomValue = valuesArray[Math.floor(Math.random() * valuesArray.length)];
-            document.getElementById('valueInput').value = randomValue;
+            // Create a few disjoint sets in Union-Find so it demonstrates set trees on load
+            if (algorithms.unionfind) {
+                algorithms.unionfind.union(50, 25);
+                algorithms.unionfind.union(50, 12);
+                algorithms.unionfind.union(75, 62);
+                algorithms.unionfind.union(75, 88);
+                algorithms.unionfind.union(37, 31);
+                algorithms.unionfind.union(37, 43);
+            }
+            animationState.clear();
+            suppressStartupMessages = false;
+
+            // Dismiss startup toast so initial view is uncluttered
+            const overlay = document.getElementById('messageOverlay');
+            if (overlay) overlay.classList.remove('show');
+
+            // Seed the search input with a present key
+            document.getElementById('valueInput').value = 37;
 
             updateStatsForAll();
             render();

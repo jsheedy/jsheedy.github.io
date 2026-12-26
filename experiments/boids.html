@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Boids Flocking Simulation</title>
+	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e131d'/%3E%3Cpath d='M8 22L16 8l8 14H8z' fill='none' stroke='%2322d3ee' stroke-width='2.5' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='17' r='2.5' fill='%2310b981'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="styles/terminal-theme.css">
     <script src="settings-persistence.js"></script>
     <script src="js/spatial-partitioning.js"></script>
@@ -121,7 +122,7 @@
 
         <div class="control-group">
             <label>Glow Effect: <span class="value-display" id="glowValue">CSS Glow</span></label>
-            <select id="glowEffect" style="width: 100%; background: #001a00; color: #00ff41; border: 2px solid #00ff41; padding: 8px; font-family: 'Courier New', monospace; font-size: 12px; cursor: pointer;">
+            <select id="glowEffect" style="width: 100%; cursor: pointer;">
                 <option value="css">CSS Glow (Slow)</option>
                 <option value="cheap">Cheap Glow (Fast)</option>
                 <option value="none">No Glow</option>

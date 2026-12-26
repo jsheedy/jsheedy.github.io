@@ -4,261 +4,216 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FFT Audio Visualizer</title>
+	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e131d'/%3E%3Cpath d='M8 22L16 8l8 14H8z' fill='none' stroke='%2322d3ee' stroke-width='2.5' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='17' r='2.5' fill='%2310b981'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="styles/terminal-theme.css">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Courier New', monospace;
-            background: #0a0e0a;
-            color: #00ff41;
-            overflow: hidden;
-            position: relative;
-        }
-
-        /* Scanline effect */
-        body::before {
-            content: '';
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(
-                to bottom,
-                transparent 50%,
-                rgba(0, 255, 65, 0.05) 50%
-            );
-            background-size: 100% 4px;
-            pointer-events: none;
-            z-index: 1000;
-            animation: scanline 0.1s linear infinite;
-        }
-
-        @keyframes scanline {
-            0% { transform: translateY(0); }
-            100% { transform: translateY(4px); }
-        }
-
         #container {
             display: flex;
             flex-direction: column;
-            height: 100vh;
-            padding: 20px;
+            flex: 1;
+            min-height: 0;
+            position: relative;
+        }
+
+        .stage {
+            position: relative;
+            flex: 1;
+            min-height: 220px;
+            display: flex;
+            background: var(--canvas-bg);
         }
 
         #canvas {
             flex: 1;
-            border: 2px solid #00ff41;
-            background: #000;
-            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+            width: 100%;
+            height: 100%;
+            border: none;
+            box-shadow: none;
             cursor: crosshair;
         }
 
-        #controls {
-            margin-top: 20px;
-            padding: 15px;
-            border: 2px solid #00ff41;
-            background: rgba(0, 255, 65, 0.05);
-            box-shadow: 0 0 10px rgba(0, 255, 65, 0.2);
+        #stats {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            background: var(--surface-overlay);
+            backdrop-filter: blur(10px);
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            line-height: 1.65;
+            color: var(--text-muted);
+            z-index: 10;
+            min-width: 195px;
+            pointer-events: none;
         }
 
-        .control-group {
-            margin-bottom: 15px;
+        .stat-line {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .stat-line span {
+            color: var(--accent);
+            font-variant-numeric: tabular-nums;
+            font-weight: 500;
+        }
+
+        #controls {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 14px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .source-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            justify-content: space-between;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .button-group button { flex: 0 0 auto; }
+
+        button.primary-btn {
+            background: rgba(34, 211, 238, 0.14);
+            border-color: rgba(34, 211, 238, 0.5);
+            color: var(--accent);
+        }
+
+        button.primary-btn:hover {
+            background: rgba(34, 211, 238, 0.24);
+            color: var(--text-strong);
+        }
+
+        .file-label {
+            background: var(--surface-2);
+            color: var(--text);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            padding: 7px 14px;
+            font-family: var(--font-sans);
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            text-transform: none;
+            letter-spacing: 0.02em;
+            transition: all 0.15s ease;
+        }
+
+        .file-label:hover {
+            background: var(--surface-3);
+            color: var(--text-strong);
+            border-color: rgba(34, 211, 238, 0.55);
+        }
+
+        input[type="file"] { display: none; }
+
+        .volume-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 220px;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(248px, 1fr));
+            gap: 10px 18px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
         }
 
         .control-row {
             display: flex;
             align-items: center;
             gap: 10px;
-            margin-bottom: 8px;
         }
 
-        label {
-            display: inline-block;
-            min-width: 140px;
-            font-size: 14px;
+        .control-row label {
+            min-width: 84px;
+            font-size: 10.5px;
+            white-space: nowrap;
         }
 
-        input[type="range"] {
+        .control-row select,
+        .control-row input[type="range"] {
             flex: 1;
-            height: 20px;
-            background: transparent;
-            -webkit-appearance: none;
-        }
-
-        input[type="range"]::-webkit-slider-track {
-            width: 100%;
-            height: 4px;
-            background: #003311;
-            border: 1px solid #00ff41;
-        }
-
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            height: 16px;
-            width: 16px;
-            background: #00ff41;
-            border: 2px solid #000;
-            cursor: pointer;
-            box-shadow: 0 0 5px rgba(0, 255, 65, 0.5);
-        }
-
-        input[type="range"]::-moz-range-track {
-            width: 100%;
-            height: 4px;
-            background: #003311;
-            border: 1px solid #00ff41;
-        }
-
-        input[type="range"]::-moz-range-thumb {
-            height: 12px;
-            width: 12px;
-            background: #00ff41;
-            border: 2px solid #000;
-            cursor: pointer;
-            box-shadow: 0 0 5px rgba(0, 255, 65, 0.5);
+            min-width: 0;
         }
 
         .value-display {
-            min-width: 60px;
+            min-width: 44px;
             text-align: right;
-            font-size: 14px;
+            font-size: 11.5px;
         }
 
-        button, select, input[type="file"] {
-            background: #003311;
-            color: #00ff41;
-            border: 2px solid #00ff41;
-            padding: 8px 15px;
-            font-family: 'Courier New', monospace;
-            font-size: 14px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        button:hover, select:hover {
-            background: #00ff41;
-            color: #000;
-            box-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
-        }
-
-        button:active {
-            transform: scale(0.95);
-        }
-
-        button:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        select {
-            padding: 6px 10px;
-        }
-
-        input[type="file"] {
-            display: none;
-        }
-
-        .file-label {
-            background: #003311;
-            color: #00ff41;
-            border: 2px solid #00ff41;
-            padding: 8px 15px;
-            font-family: 'Courier New', monospace;
-            font-size: 14px;
-            cursor: pointer;
-            display: inline-block;
-            transition: all 0.2s;
-        }
-
-        .file-label:hover {
-            background: #00ff41;
-            color: #000;
-            box-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
-        }
-
-        #stats {
-            position: fixed;
-            top: 10px;
-            right: 10px;
-            background: rgba(0, 0, 0, 0.8);
-            padding: 10px;
-            border: 1px solid #00ff41;
-            font-size: 12px;
-            z-index: 100;
-            min-width: 200px;
-        }
-
-        .stat-line {
-            margin: 3px 0;
-        }
-
-        .glow {
-            text-shadow: 0 0 10px rgba(0, 255, 65, 0.8);
-        }
-
-        h1 {
+        .piano-hint {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-dim);
             text-align: center;
-            margin-bottom: 15px;
-            font-size: 24px;
-            text-shadow: 0 0 10px rgba(0, 255, 65, 0.8);
-        }
-
-        .separator {
-            height: 1px;
-            background: #00ff41;
-            margin: 10px 0;
-            opacity: 0.3;
-        }
-
-        .button-group {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
         }
     </style>
 </head>
 <body>
-    <div id="stats">
-        <div class="stat-line">FPS: <span id="fps">0</span></div>
-        <div class="stat-line">Source: <span id="currentSource">None</span></div>
-        <div class="stat-line">Mode: <span id="currentMode">Bars</span></div>
-        <div class="stat-line">Peak Freq: <span id="peakFreq">-</span></div>
-        <div class="stat-line">Peak Note: <span id="peakNote">-</span></div>
-        <div class="stat-line">Bass: <span id="bassLevel">0</span></div>
-        <div class="stat-line">Mid: <span id="midLevel">0</span></div>
-        <div class="stat-line">Treble: <span id="trebleLevel">0</span></div>
+    <div class="title-bar">
+        <a href="index.html" class="back-link">Experiments</a>
+        <div class="title-text">FFT Audio Visualizer</div>
+        <div class="title-subtitle">Real-Time Frequency Spectrum · 3-Band EQ · Web Audio API</div>
     </div>
 
     <div id="container">
-        <canvas id="canvas"></canvas>
-        <div id="controls">
-            <h1 class="glow">FFT AUDIO VISUALIZER</h1>
+        <div class="stage">
+            <canvas id="canvas"></canvas>
+            <div id="stats">
+                <div class="stat-line">FPS <span id="fps">0</span></div>
+                <div class="stat-line">Source <span id="currentSource">Idle</span></div>
+                <div class="stat-line">Mode <span id="currentMode">Frequency Bars</span></div>
+                <div class="stat-line">Peak Freq <span id="peakFreq">—</span></div>
+                <div class="stat-line">Peak Note <span id="peakNote">—</span></div>
+                <div class="stat-line">Bass <span id="bassLevel">0</span></div>
+                <div class="stat-line">Mid <span id="midLevel">0</span></div>
+                <div class="stat-line">Treble <span id="trebleLevel">0</span></div>
+            </div>
+        </div>
 
-            <div class="control-group">
-                <div class="control-row button-group">
+        <div id="controls">
+            <div class="source-bar">
+                <div class="button-group">
+                    <button id="demoBtn" class="primary-btn">▶ Demo Synth</button>
+                    <button id="pianoBtn">Piano Mode</button>
                     <button id="micBtn">Microphone</button>
                     <label for="fileInput" class="file-label">Upload Audio</label>
                     <input type="file" id="fileInput" accept="audio/*">
-                    <button id="pianoBtn">Piano Mode</button>
                     <button id="stopBtn" disabled>Stop</button>
                 </div>
-                <div class="control-row" style="margin-top: 15px;">
-                    <label style="min-width: 80px; font-size: 18px; font-weight: bold;">VOLUME:</label>
-                    <input type="range" id="volume" min="0" max="100" value="50" style="height: 30px;">
-                    <span class="value-display" style="min-width: 80px; font-size: 18px; font-weight: bold;"><span id="volumeValue">50</span>%</span>
+                <div class="volume-wrap">
+                    <label style="min-width: auto;">Volume</label>
+                    <input type="range" id="volume" min="0" max="100" value="50">
+                    <span class="value-display"><span id="volumeValue">50</span>%</span>
                 </div>
             </div>
 
-            <div class="separator"></div>
-
-            <div class="control-group">
+            <div class="controls-grid">
                 <div class="control-row">
-                    <label>Visualization:</label>
+                    <label>Visualization</label>
                     <select id="vizMode">
                         <option value="bars">Frequency Bars</option>
                         <option value="circular">Circular</option>
@@ -267,20 +222,15 @@
                     </select>
                 </div>
                 <div class="control-row">
-                    <label>Color Mode:</label>
+                    <label>Color Mode</label>
                     <select id="colorMode">
-                        <option value="green">Terminal Green</option>
+                        <option value="green">Cyan / Emerald</option>
                         <option value="rainbow">Rainbow</option>
                         <option value="frequency">Frequency Map</option>
                     </select>
                 </div>
-            </div>
-
-            <div class="separator"></div>
-
-            <div class="control-group">
                 <div class="control-row">
-                    <label>FFT Size:</label>
+                    <label>FFT Size</label>
                     <select id="fftSize">
                         <option value="512">512</option>
                         <option value="1024">1024</option>
@@ -290,44 +240,19 @@
                     </select>
                 </div>
                 <div class="control-row">
-                    <label>Smoothing:</label>
-                    <input type="range" id="smoothing" min="0" max="100" value="80">
-                    <span class="value-display"><span id="smoothingValue">0.80</span></span>
-                </div>
-                <div class="control-row">
-                    <label>Scale:</label>
+                    <label>Scale</label>
                     <select id="scaleType">
                         <option value="log" selected>Logarithmic</option>
                         <option value="linear">Linear</option>
                     </select>
                 </div>
-            </div>
-
-            <div class="separator"></div>
-
-            <div class="control-group">
                 <div class="control-row">
-                    <label>Bass (20-250Hz):</label>
-                    <input type="range" id="bassGain" min="0" max="200" value="100">
-                    <span class="value-display"><span id="bassGainValue">1.0</span>x</span>
+                    <label>Smoothing</label>
+                    <input type="range" id="smoothing" min="0" max="100" value="80">
+                    <span class="value-display"><span id="smoothingValue">0.80</span></span>
                 </div>
                 <div class="control-row">
-                    <label>Mid (250-4kHz):</label>
-                    <input type="range" id="midGain" min="0" max="200" value="100">
-                    <span class="value-display"><span id="midGainValue">1.0</span>x</span>
-                </div>
-                <div class="control-row">
-                    <label>Treble (4k-20kHz):</label>
-                    <input type="range" id="trebleGain" min="0" max="200" value="100">
-                    <span class="value-display"><span id="trebleGainValue">1.0</span>x</span>
-                </div>
-            </div>
-
-            <div class="separator"></div>
-
-            <div class="control-group">
-                <div class="control-row">
-                    <label>Piano Waveform:</label>
+                    <label>Piano Wave</label>
                     <select id="pianoWaveform">
                         <option value="sine">Sine</option>
                         <option value="square">Square</option>
@@ -336,10 +261,24 @@
                     </select>
                 </div>
                 <div class="control-row">
-                    <label style="min-width: 100%; text-align: center; font-size: 12px; opacity: 0.8;">
-                        Piano Keys: ASDFGHJKL;' (white) | WETYUIO (black) | Home row starts at C3
-                    </label>
+                    <label>Bass (20-250)</label>
+                    <input type="range" id="bassGain" min="0" max="200" value="100">
+                    <span class="value-display"><span id="bassGainValue">1.0</span>x</span>
                 </div>
+                <div class="control-row">
+                    <label>Mid (250-4k)</label>
+                    <input type="range" id="midGain" min="0" max="200" value="100">
+                    <span class="value-display"><span id="midGainValue">1.0</span>x</span>
+                </div>
+                <div class="control-row">
+                    <label>Treble (4k+)</label>
+                    <input type="range" id="trebleGain" min="0" max="200" value="100">
+                    <span class="value-display"><span id="trebleGainValue">1.0</span>x</span>
+                </div>
+            </div>
+
+            <div class="piano-hint">
+                Piano Keys: ASDFGHJKL;' (white) · WETYUIO (black) · C3–F4
             </div>
         </div>
     </div>
@@ -350,11 +289,16 @@
         const ctx = canvas.getContext('2d');
 
         function resizeCanvas() {
-            canvas.width = canvas.clientWidth;
-            canvas.height = canvas.clientHeight;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = Math.max(1, Math.floor(rect.width));
+            canvas.height = Math.max(1, Math.floor(rect.height));
         }
         resizeCanvas();
         window.addEventListener('resize', resizeCanvas);
+        new ResizeObserver(resizeCanvas).observe(canvas.parentElement);
+
+        let demoTimer = null;
+        let demoMixer = null;
 
         // Audio context and nodes
         let audioContext = null;
@@ -529,10 +473,101 @@
                 pianoModeActive = false;
             }
 
+            // Stop demo synth if active
+            if (demoTimer) {
+                clearInterval(demoTimer);
+                demoTimer = null;
+            }
+            if (demoMixer) {
+                try { demoMixer.disconnect(); } catch (e) {}
+                demoMixer = null;
+            }
+
             currentAudioSource = 'none';
-            document.getElementById('currentSource').textContent = 'None';
+            document.getElementById('currentSource').textContent = 'Idle';
             document.getElementById('stopBtn').disabled = true;
         }
+
+        // Built-in Demo Synth (arpeggiated chord + sub bass routed through analyser)
+        document.getElementById('demoBtn').addEventListener('click', () => {
+            stopAudio();
+            initAudio();
+            if (audioContext.state === 'suspended') audioContext.resume();
+
+            demoMixer = audioContext.createGain();
+            demoMixer.gain.value = 0.7;
+            demoMixer.connect(bassFilter);
+
+            const chords = [
+                [130.81, 196.00, 261.63, 329.63, 392.00, 523.25], // Cmaj
+                [110.00, 164.81, 220.00, 261.63, 329.63, 440.00], // Amin
+                [174.61, 220.00, 261.63, 349.23, 440.00, 523.25], // Fmaj
+                [146.83, 196.00, 246.94, 293.66, 392.00, 493.88], // Gmaj
+            ];
+            let step = 0;
+
+            const triggerStep = () => {
+                if (!demoMixer || !audioContext) return;
+                const now = audioContext.currentTime;
+                const chord = chords[Math.floor(step / 8) % chords.length];
+                const noteFreq = chord[step % chord.length];
+
+                // Lead arpeggio voice
+                const osc = audioContext.createOscillator();
+                const g = audioContext.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(noteFreq, now);
+                const lpf = audioContext.createBiquadFilter();
+                lpf.type = 'lowpass';
+                lpf.frequency.setValueAtTime(1800, now);
+                lpf.frequency.exponentialRampToValueAtTime(420, now + 0.24);
+                g.gain.setValueAtTime(0.001, now);
+                g.gain.linearRampToValueAtTime(0.22, now + 0.015);
+                g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+                osc.connect(lpf);
+                lpf.connect(g);
+                g.connect(demoMixer);
+                osc.start(now);
+                osc.stop(now + 0.28);
+
+                // Sub bass pulse every 4 steps
+                if (step % 4 === 0) {
+                    const sub = audioContext.createOscillator();
+                    const sg = audioContext.createGain();
+                    sub.type = 'triangle';
+                    sub.frequency.setValueAtTime(chord[0] * 0.5, now);
+                    sg.gain.setValueAtTime(0.001, now);
+                    sg.gain.linearRampToValueAtTime(0.35, now + 0.02);
+                    sg.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+                    sub.connect(sg);
+                    sg.connect(demoMixer);
+                    sub.start(now);
+                    sub.stop(now + 0.58);
+                }
+
+                // Shimmer harmonic every 2 steps
+                if (step % 2 === 1) {
+                    const hi = audioContext.createOscillator();
+                    const hg = audioContext.createGain();
+                    hi.type = 'sine';
+                    hi.frequency.setValueAtTime(noteFreq * 4, now);
+                    hg.gain.setValueAtTime(0.001, now);
+                    hg.gain.linearRampToValueAtTime(0.09, now + 0.01);
+                    hg.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+                    hi.connect(hg);
+                    hg.connect(demoMixer);
+                    hi.start(now);
+                    hi.stop(now + 0.16);
+                }
+                step++;
+            };
+
+            triggerStep();
+            demoTimer = setInterval(triggerStep, 180);
+            currentAudioSource = 'demo';
+            document.getElementById('currentSource').textContent = 'Demo Synth';
+            document.getElementById('stopBtn').disabled = false;
+        });
 
         // Microphone input
         document.getElementById('micBtn').addEventListener('click', async () => {
@@ -986,7 +1021,7 @@
 
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            const rowHeight = canvas.height / spectrogramHeight;
+            const rowHeight = canvas.height / barCount;
 
             for (let x = 0; x < spectrogramData.length; x++) {
                 const row = spectrogramData[x];
@@ -1014,11 +1049,29 @@
             }
 
             if (!analyser || currentAudioSource === 'none') {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                ctx.fillStyle = '#00ff41';
-                ctx.font = '20px "Courier New"';
+                ctx.fillStyle = '#06080e';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Subtle live preview harmonic bars while idle
+                const t = performance.now() * 0.0015;
+                const previewBars = 64;
+                const barW = canvas.width / previewBars;
+                for (let i = 0; i < previewBars; i++) {
+                    const u = i / previewBars;
+                    const env = Math.sin(u * Math.PI);
+                    const amp = (0.12 + 0.18 * Math.abs(Math.sin(u * 9 - t) * Math.cos(u * 4 + t * 0.7))) * env;
+                    const h = amp * canvas.height * 0.65;
+                    const grad = ctx.createLinearGradient(0, canvas.height, 0, canvas.height - h);
+                    grad.addColorStop(0, 'rgba(34, 211, 238, 0.12)');
+                    grad.addColorStop(1, 'rgba(16, 185, 129, 0.38)');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(i * barW + 2, canvas.height - h, Math.max(2, barW - 4), h);
+                }
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '500 14px Inter, -apple-system, sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('Select an audio source to begin', canvas.width / 2, canvas.height / 2);
+                ctx.fillText('Click "▶ Demo Synth", Piano Mode, Microphone, or Upload Audio to start FFT analysis', canvas.width / 2, canvas.height * 0.44);
                 return;
             }
 
