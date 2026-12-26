@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Path Planning</title>
+    <link rel="stylesheet" href="styles/terminal-theme.css">
+    <style>
+        .main-content {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #0f1e0f 0%, #071207 100%);
+            border-right: 2px solid #00ff41;
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: 5px 0 20px rgba(0, 255, 65, 0.2);
+        }
+
+        .sidebar h3 {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #00ff41;
+            text-shadow: 0 0 10px #00ff41;
+            margin-bottom: 12px;
+            font-weight: bold;
+            border-bottom: 1px solid #00ff4140;
+            padding-bottom: 8px;
+        }
+
+        .sidebar p {
+            color: #00ff41aa;
+            margin-bottom: 12px;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            line-height: 1.6;
+        }
+
+        .sidebar strong {
+            color: #0f0;
+            text-shadow: 0 0 5px #00ff41;
+        }
+
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .canvas-container {
+            flex: 1;
+            background: #000;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .hud {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid #00ff41;
+            padding: 12px 16px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.8;
+            color: #00ff41;
+            text-shadow: 0 0 5px #00ff41;
+            pointer-events: none;
+            letter-spacing: 1px;
+            min-width: 200px;
+        }
+
+        .hud-value {
+            color: #0ff;
+            text-shadow: 0 0 8px #0ff;
+        }
+
+        .hud-blue { color: #4488ff; text-shadow: 0 0 8px #4488ff; }
+        .hud-green { color: #00ff41; text-shadow: 0 0 8px #00ff41; }
+
+        .controls {
+            background: linear-gradient(180deg, #0f1e0f 0%, #071207 100%);
+            border-top: 2px solid #00ff41;
+            box-shadow: 0 -5px 30px rgba(0, 255, 65, 0.3);
+            padding: 15px 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .control-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-row label {
+            min-width: 100px;
+            font-size: 10px;
+        }
+
+        .value {
+            min-width: 40px;
+            text-align: right;
+            font-family: 'Courier New', monospace;
+            color: #0f0;
+            font-size: 11px;
+            text-shadow: 0 0 8px #00ff41;
+        }
+    </style>
+</head>
+<body>
+    <div class="title-bar">
+        <a href="index.html" class="back-link">Experiments</a>
+        <div class="title-text">SPACE PATH PLANNING</div>
+        <div class="title-subtitle">Gravitational perturbation of planned trajectories</div>
+    </div>
+
+    <div class="main-content">
+        <div class="sidebar">
+            <h3>Mission Brief</h3>
+            <p>
+                A spacecraft navigates through an asteroid field.
+                The autopilot plans a path that <strong>avoids obstacles</strong>
+                but <strong>ignores gravity</strong>.
+            </p>
+            <p>
+                Asteroids exert gravitational pull, dragging the ship
+                off its planned course. Watch the paths diverge.
+            </p>
+
+            <h3>Legend</h3>
+            <p>
+                <strong style="color: #4488ff;">Blue line:</strong> Planned route (no gravity)<br>
+                <strong style="color: #00ff41;">Green trail:</strong> Actual path taken
+            </p>
+
+            <h3>Camera</h3>
+            <p>
+                <strong>Drag:</strong> Orbit around the ship<br>
+                <strong>Scroll:</strong> Zoom in/out<br>
+                <strong>Right-drag:</strong> Pan
+            </p>
+
+            <h3>How It Works</h3>
+            <p>
+                <strong>Path planner:</strong> Samples waypoints along z-planes,
+                offsetting laterally to avoid obstacle safety radii.
+                Catmull-Rom spline smoothing.
+            </p>
+            <p>
+                <strong>Path follower:</strong> PD controller steers toward
+                the next waypoint. Gravity from nearby asteroids
+                acts as an unmodeled disturbance.
+            </p>
+        </div>
+
+        <div class="content-area">
+            <div class="canvas-container">
+                <canvas id="canvas"></canvas>
+                <div class="hud">
+                    <div>DISTANCE: <span class="hud-value" id="distance">0</span>m</div>
+                    <div>DEVIATION: <span class="hud-value" id="deviation">0.0</span>m</div>
+                    <div>OBSTACLES: <span class="hud-value" id="obstacleCount">0</span></div>
+                    <div>MAX DEV: <span class="hud-value" id="maxDeviation">0.0</span>m</div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="control-group">
+                    <div class="control-row">
+                        <label>Gravity</label>
+                        <input type="range" id="gravitySlider" min="0" max="300" value="80">
+                        <span class="value" id="gravityValue">80</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <div class="control-row">
+                        <label>Thrust</label>
+                        <input type="range" id="thrustSlider" min="10" max="200" value="60">
+                        <span class="value" id="thrustValue">60</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <div class="control-row">
+                        <label>Speed</label>
+                        <input type="range" id="speedSlider" min="30" max="300" value="120">
+                        <span class="value" id="speedValue">120</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <div class="control-row">
+                        <label>Density</label>
+                        <input type="range" id="densitySlider" min="1" max="12" value="5">
+                        <span class="value" id="densityValue">5</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <div class="control-row">
+                        <label>View Dist</label>
+                        <input type="range" id="fogSlider" min="400" max="2500" value="1400">
+                        <span class="value" id="fogValue">1400</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        // Settings
+        const settings = {
+            gravity: 80,
+            thrust: 60,
+            speed: 120,
+            density: 5,
+            fogDistance: 1400
+        };
+
+        // Scene setup
+        const canvas = document.getElementById('canvas');
+        const container = canvas.parentElement;
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x000510);
+        scene.fog = new THREE.Fog(0x001020, 100, settings.fogDistance);
+
+        const camera = new THREE.PerspectiveCamera(60, container.clientWidth / container.clientHeight, 1, 4000);
+        camera.position.set(0, 60, -160);
+
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        // Orbit controls
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.target.set(0, 0, 100);
+        controls.minDistance = 50;
+        controls.maxDistance = 500;
+
+        // Lighting
+        scene.add(new THREE.AmbientLight(0x303040, 0.4));
+
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        dirLight.position.set(50, 100, -50);
+        scene.add(dirLight);
+
+        const fillLight = new THREE.DirectionalLight(0x004466, 0.3);
+        fillLight.position.set(0, -50, 0);
+        scene.add(fillLight);
+
+        // Engine glow lights
+        const engineLightRight = new THREE.PointLight(0x00aaff, 2, 60);
+        const engineLightLeft = new THREE.PointLight(0x00aaff, 2, 60);
+        const engineLightCenter = new THREE.PointLight(0x00ffff, 1.5, 40);
+        scene.add(engineLightRight, engineLightLeft, engineLightCenter);
+
+        const accentLight = new THREE.PointLight(0x00ff41, 0.8, 80);
+        scene.add(accentLight);
+
+        // Starfield
+        const starCount = 1500;
+        const starPositions = new Float32Array(starCount * 3);
+        for (let i = 0; i < starCount * 3; i += 3) {
+            starPositions[i] = (Math.random() - 0.5) * 3000;
+            starPositions[i + 1] = (Math.random() - 0.5) * 3000;
+            starPositions[i + 2] = (Math.random() - 0.5) * 3000;
+        }
+        const starGeometry = new THREE.BufferGeometry();
+        starGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+        const starMaterial = new THREE.PointsMaterial({ color: 0xffffff, size: 1.5, sizeAttenuation: true });
+        scene.add(new THREE.Points(starGeometry, starMaterial));
+
+        // Grid
+        const gridHelper = new THREE.GridHelper(3000, 60, 0x00ff41, 0x003300);
+        gridHelper.position.y = -60;
+        gridHelper.material.transparent = true;
+        gridHelper.material.opacity = 0.3;
+        scene.add(gridHelper);
+
+        // ─── Ship ───────────────────────────────────────────
+        const shipGroup = new THREE.Group();
+
+        const hullMat = new THREE.MeshPhongMaterial({
+            color: 0x1a1a2e, emissive: 0x0a0a15, specular: 0x4444ff, shininess: 100
+        });
+        const accentMat = new THREE.MeshPhongMaterial({
+            color: 0x00ff41, emissive: 0x00aa20, specular: 0xffffff, shininess: 150
+        });
+        const engineMat = new THREE.MeshBasicMaterial({
+            color: 0x00aaff, transparent: true, opacity: 0.95
+        });
+        const exhaustMat = new THREE.MeshBasicMaterial({
+            color: 0x00ffff, transparent: true, opacity: 0.7
+        });
+        const cockpitMat = new THREE.MeshPhongMaterial({
+            color: 0x0088ff, emissive: 0x004488, specular: 0xffffff,
+            shininess: 200, transparent: true, opacity: 0.8
+        });
+
+        // Fuselage
+        const fuselageShape = new THREE.Shape();
+        fuselageShape.moveTo(0, 0);
+        fuselageShape.lineTo(-4, -2);
+        fuselageShape.lineTo(-4, -8);
+        fuselageShape.lineTo(0, -12);
+        fuselageShape.lineTo(4, -8);
+        fuselageShape.lineTo(4, -2);
+        fuselageShape.closePath();
+
+        const fuselageGeo = new THREE.ExtrudeGeometry(fuselageShape, {
+            depth: 30, bevelEnabled: true, bevelThickness: 2, bevelSize: 1.5, bevelSegments: 3
+        });
+        fuselageGeo.rotateX(Math.PI / 2);
+        fuselageGeo.translate(0, 0, -15);
+        shipGroup.add(new THREE.Mesh(fuselageGeo, hullMat));
+
+        // Nose
+        const noseGeo = new THREE.ConeGeometry(5, 18, 6);
+        noseGeo.rotateX(Math.PI / 2);
+        const nose = new THREE.Mesh(noseGeo, hullMat);
+        nose.position.z = 22;
+        shipGroup.add(nose);
+
+        // Cockpit
+        const cockpitGeo = new THREE.SphereGeometry(3.5, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2);
+        cockpitGeo.rotateX(-Math.PI / 2);
+        const cockpit = new THREE.Mesh(cockpitGeo, cockpitMat);
+        cockpit.position.set(0, 2, 8);
+        cockpit.scale.set(1, 0.6, 1.8);
+        shipGroup.add(cockpit);
+
+        // Wings
+        const wingShape = new THREE.Shape();
+        wingShape.moveTo(0, 0);
+        wingShape.lineTo(25, -8);
+        wingShape.lineTo(28, -6);
+        wingShape.lineTo(8, 4);
+        wingShape.lineTo(0, 3);
+        wingShape.closePath();
+
+        const wingGeo = new THREE.ExtrudeGeometry(wingShape, {
+            depth: 1.5, bevelEnabled: true, bevelThickness: 0.5, bevelSize: 0.3, bevelSegments: 2
+        });
+        wingGeo.translate(0, 0, -0.75);
+
+        const wingR = new THREE.Mesh(wingGeo, hullMat);
+        wingR.position.set(4, -1, -5);
+        wingR.rotation.x = 0.1;
+        shipGroup.add(wingR);
+
+        const wingL = new THREE.Mesh(wingGeo, hullMat);
+        wingL.position.set(-4, -1, -5);
+        wingL.rotation.x = 0.1;
+        wingL.scale.x = -1;
+        shipGroup.add(wingL);
+
+        // Wing accents
+        const wingAccGeo = new THREE.BoxGeometry(18, 0.3, 1);
+        const wingAccR = new THREE.Mesh(wingAccGeo, accentMat);
+        wingAccR.position.set(14, -0.5, -3);
+        wingAccR.rotation.z = -0.3;
+        shipGroup.add(wingAccR);
+        const wingAccL = new THREE.Mesh(wingAccGeo, accentMat);
+        wingAccL.position.set(-14, -0.5, -3);
+        wingAccL.rotation.z = 0.3;
+        shipGroup.add(wingAccL);
+
+        // Tail fin
+        const finShape = new THREE.Shape();
+        finShape.moveTo(0, 0);
+        finShape.lineTo(0, 12);
+        finShape.lineTo(3, 8);
+        finShape.lineTo(3, 0);
+        finShape.closePath();
+
+        const finGeo = new THREE.ExtrudeGeometry(finShape, {
+            depth: 0.8, bevelEnabled: true, bevelThickness: 0.2, bevelSize: 0.2, bevelSegments: 1
+        });
+        finGeo.translate(0, 0, -0.4);
+        const fin = new THREE.Mesh(finGeo, hullMat);
+        fin.position.set(0, 3, -14);
+        fin.rotation.x = -0.2;
+        shipGroup.add(fin);
+
+        // Engine nacelles
+        const nacelleGeo = new THREE.CylinderGeometry(2.5, 3, 14, 8);
+        nacelleGeo.rotateX(Math.PI / 2);
+        const nacR = new THREE.Mesh(nacelleGeo, hullMat);
+        nacR.position.set(8, -2, -8);
+        shipGroup.add(nacR);
+        const nacL = new THREE.Mesh(nacelleGeo, hullMat);
+        nacL.position.set(-8, -2, -8);
+        shipGroup.add(nacL);
+
+        // Thrusters
+        const thrusterGeo = new THREE.CylinderGeometry(2, 3, 4, 16);
+        thrusterGeo.rotateX(Math.PI / 2);
+        const thrR = new THREE.Mesh(thrusterGeo, engineMat);
+        thrR.position.set(8, -2, -16);
+        shipGroup.add(thrR);
+        const thrL = new THREE.Mesh(thrusterGeo, engineMat);
+        thrL.position.set(-8, -2, -16);
+        shipGroup.add(thrL);
+
+        // Exhaust cones
+        const exhGeo = new THREE.ConeGeometry(2, 8, 16);
+        exhGeo.rotateX(-Math.PI / 2);
+        const exhR = new THREE.Mesh(exhGeo, exhaustMat.clone());
+        exhR.position.set(8, -2, -20);
+        shipGroup.add(exhR);
+        const exhL = new THREE.Mesh(exhGeo, exhaustMat.clone());
+        exhL.position.set(-8, -2, -20);
+        shipGroup.add(exhL);
+
+        // Center engine
+        const cThrGeo = new THREE.CylinderGeometry(1.5, 2, 3, 12);
+        cThrGeo.rotateX(Math.PI / 2);
+        shipGroup.add(new THREE.Mesh(cThrGeo, engineMat).translateZ(-14).translateY(-3));
+        const cExh = new THREE.Mesh(
+            new THREE.ConeGeometry(1.2, 5, 12),
+            exhaustMat.clone()
+        );
+        cExh.rotation.x = -Math.PI / 2;
+        cExh.position.set(0, -3, -17);
+        shipGroup.add(cExh);
+
+        // Hull accent lines
+        const accLineGeo = new THREE.BoxGeometry(0.3, 0.3, 25);
+        const accLine1 = new THREE.Mesh(accLineGeo, accentMat);
+        accLine1.position.set(3, 1, 0);
+        shipGroup.add(accLine1);
+        const accLine2 = new THREE.Mesh(accLineGeo, accentMat);
+        accLine2.position.set(-3, 1, 0);
+        shipGroup.add(accLine2);
+
+        // Wing weapons
+        const weapGeo = new THREE.CylinderGeometry(0.4, 0.4, 8, 8);
+        weapGeo.rotateX(Math.PI / 2);
+        const weapR = new THREE.Mesh(weapGeo, accentMat);
+        weapR.position.set(18, -1, -2);
+        shipGroup.add(weapR);
+        const weapL = new THREE.Mesh(weapGeo, accentMat);
+        weapL.position.set(-18, -1, -2);
+        shipGroup.add(weapL);
+
+        shipGroup.scale.set(0.6, 0.6, 0.6);
+        scene.add(shipGroup);
+
+        const exhausts = [exhR, exhL, cExh];
+
+        // ─── Ship State ─────────────────────────────────────
+        const ship = {
+            x: 0, y: 0,
+            vx: 0, vy: 0,
+            prevErrorX: 0, prevErrorY: 0
+        };
+
+        // ─── Obstacles ──────────────────────────────────────
+        const obstacles = [];
+        const obstacleGroup = new THREE.Group();
+        scene.add(obstacleGroup);
+
+        const asteroidGeos = [
+            new THREE.IcosahedronGeometry(1, 1),
+            new THREE.IcosahedronGeometry(1, 0),
+            new THREE.DodecahedronGeometry(1, 0)
+        ];
+
+        // Deform asteroid vertices for rocky look
+        for (const geo of asteroidGeos) {
+            const pos = geo.attributes.position;
+            for (let i = 0; i < pos.count; i++) {
+                const scale = 0.8 + Math.random() * 0.4;
+                pos.setXYZ(i, pos.getX(i) * scale, pos.getY(i) * scale, pos.getZ(i) * scale);
+            }
+            pos.needsUpdate = true;
+            geo.computeVertexNormals();
+        }
+
+        const asteroidMats = [
+            new THREE.MeshPhongMaterial({ color: 0x665544, emissive: 0x111008, shininess: 20, flatShading: true }),
+            new THREE.MeshPhongMaterial({ color: 0x887766, emissive: 0x110e08, shininess: 15, flatShading: true }),
+            new THREE.MeshPhongMaterial({ color: 0x554433, emissive: 0x0a0806, shininess: 25, flatShading: true })
+        ];
+
+        // Gravity glow ring material
+        const gravRingMat = new THREE.MeshBasicMaterial({
+            color: 0xff4400, transparent: true, opacity: 0.15, side: THREE.DoubleSide
+        });
+
+        function spawnObstacle() {
+            const radius = 12 + Math.random() * 30;
+            const geoIdx = Math.floor(Math.random() * asteroidGeos.length);
+            const matIdx = Math.floor(Math.random() * asteroidMats.length);
+
+            const mesh = new THREE.Mesh(asteroidGeos[geoIdx], asteroidMats[matIdx]);
+            mesh.scale.set(radius, radius * (0.7 + Math.random() * 0.6), radius);
+            mesh.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+
+            const spreadX = 400;
+            const spreadY = 200;
+            mesh.position.set(
+                (Math.random() - 0.5) * spreadX,
+                (Math.random() - 0.5) * spreadY,
+                settings.fogDistance + 200
+            );
+
+            // Gravity influence ring
+            const ringGeo = new THREE.RingGeometry(radius * 1.2, radius * 3.5, 32);
+            const ring = new THREE.Mesh(ringGeo, gravRingMat.clone());
+            ring.rotation.x = -Math.PI / 2;
+            ring.position.copy(mesh.position);
+
+            const mass = Math.pow(radius / 10, 3);
+
+            const obs = {
+                mesh, ring, radius, mass,
+                x: mesh.position.x,
+                y: mesh.position.y,
+                z: mesh.position.z,
+                rotSpeed: (Math.random() - 0.5) * 0.8
+            };
+
+            obstacles.push(obs);
+            obstacleGroup.add(mesh);
+            obstacleGroup.add(ring);
+        }
+
+        // ─── Planned Path (blue) ────────────────────────────
+        const pathMaterial = new THREE.LineBasicMaterial({
+            color: 0x4488ff, transparent: true, opacity: 0.8
+        });
+        let pathLine = null;
+        let plannedPath = [];
+
+        // ─── Actual Trail (green) ───────────────────────────
+        const trailMaterial = new THREE.LineBasicMaterial({
+            color: 0x00ff41, transparent: true, opacity: 0.7
+        });
+        let trailLine = null;
+        const trailPoints = [];
+        const maxTrailLength = 300;
+
+        // ─── Path Planning ──────────────────────────────────
+        // Simple waypoint planner: steps forward in z, avoids obstacles
+        // by offsetting laterally. Does NOT account for gravity.
+
+        function planPath() {
+            const waypoints = [];
+            let x = ship.x;
+            let y = ship.y;
+
+            const stepZ = 35;
+            const numSteps = Math.floor(settings.fogDistance / stepZ) + 5;
+            const safetyMargin = 30;
+
+            for (let i = 0; i <= numSteps; i++) {
+                const z = i * stepZ;
+
+                // Nudge away from nearby obstacles (potential field, no gravity)
+                let pushX = 0, pushY = 0;
+                for (const obs of obstacles) {
+                    if (Math.abs(obs.z - z) > 120 + obs.radius) continue;
+                    const dx = x - obs.x;
+                    const dy = y - obs.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    const influence = obs.radius * 3 + safetyMargin;
+
+                    if (dist < influence) {
+                        const strength = Math.pow((influence - dist) / influence, 2) * 120;
+                        if (dist > 0.1) {
+                            pushX += (dx / dist) * strength;
+                            pushY += (dy / dist) * strength;
+                        } else {
+                            pushX += (Math.random() - 0.5) * strength * 2;
+                            pushY += (Math.random() - 0.5) * strength * 2;
+                        }
+                    }
+                }
+
+                // Gentle center pull
+                pushX -= x * 0.015;
+                pushY -= y * 0.015;
+
+                // Boundary forces
+                const bx = 180, by = 100;
+                if (x > bx) pushX -= (x - bx) * 3;
+                if (x < -bx) pushX -= (x + bx) * 3;
+                if (y > by) pushY -= (y - by) * 3;
+                if (y < -by) pushY -= (y + by) * 3;
+
+                x += pushX * 0.025;
+                y += pushY * 0.025;
+                x = Math.max(-200, Math.min(200, x));
+                y = Math.max(-120, Math.min(120, y));
+
+                waypoints.push({ x, y, z });
+            }
+
+            // Catmull-Rom smoothing
+            plannedPath = [];
+            if (waypoints.length >= 4) {
+                for (let i = 0; i < waypoints.length - 1; i++) {
+                    const p0 = waypoints[Math.max(0, i - 1)];
+                    const p1 = waypoints[i];
+                    const p2 = waypoints[Math.min(waypoints.length - 1, i + 1)];
+                    const p3 = waypoints[Math.min(waypoints.length - 1, i + 2)];
+
+                    const steps = 4;
+                    for (let t = 0; t < 1; t += 1 / steps) {
+                        plannedPath.push(catmullRom(p0, p1, p2, p3, t));
+                    }
+                }
+                plannedPath.push(waypoints[waypoints.length - 1]);
+            }
+
+            // Update blue line
+            if (pathLine) scene.remove(pathLine);
+            const pts = plannedPath.map(p => new THREE.Vector3(p.x, p.y, p.z));
+            if (pts.length > 1) {
+                const geo = new THREE.BufferGeometry().setFromPoints(pts);
+                pathLine = new THREE.Line(geo, pathMaterial);
+                scene.add(pathLine);
+            }
+        }
+
+        function catmullRom(p0, p1, p2, p3, t) {
+            const t2 = t * t, t3 = t2 * t;
+            return {
+                x: 0.5 * ((2*p1.x) + (-p0.x+p2.x)*t + (2*p0.x-5*p1.x+4*p2.x-p3.x)*t2 + (-p0.x+3*p1.x-3*p2.x+p3.x)*t3),
+                y: 0.5 * ((2*p1.y) + (-p0.y+p2.y)*t + (2*p0.y-5*p1.y+4*p2.y-p3.y)*t2 + (-p0.y+3*p1.y-3*p2.y+p3.y)*t3),
+                z: 0.5 * ((2*p1.z) + (-p0.z+p2.z)*t + (2*p0.z-5*p1.z+4*p2.z-p3.z)*t2 + (-p0.z+3*p1.z-3*p2.z+p3.z)*t3)
+            };
+        }
+
+        // ─── Gravity Computation ────────────────────────────
+        function computeGravity(px, py) {
+            let gx = 0, gy = 0;
+            for (const obs of obstacles) {
+                // Only nearby obstacles (in z) exert meaningful gravity
+                if (obs.z > 300 || obs.z < -50) continue;
+
+                const dx = obs.x - px;
+                const dy = obs.y - py;
+                const dz = obs.z; // ship is at z=0
+                const distSq = dx * dx + dy * dy + dz * dz;
+                const dist = Math.sqrt(distSq);
+
+                if (dist < 5) continue; // avoid singularity
+
+                // Only lateral (x,y) components - we keep z speed constant
+                const forceMag = settings.gravity * obs.mass / distSq;
+                gx += (dx / dist) * forceMag;
+                gy += (dy / dist) * forceMag;
+            }
+            return { gx, gy };
+        }
+
+        // ─── Trail ──────────────────────────────────────────
+        function updateTrail(dt) {
+            trailPoints.push(new THREE.Vector3(ship.x, ship.y, 0));
+
+            const moveAmount = settings.speed * dt;
+            for (const p of trailPoints) {
+                p.z -= moveAmount; // trail moves behind as world scrolls
+            }
+
+            while (trailPoints.length > maxTrailLength) trailPoints.shift();
+
+            if (trailLine) scene.remove(trailLine);
+            if (trailPoints.length > 1) {
+                const geo = new THREE.BufferGeometry().setFromPoints(trailPoints);
+                trailLine = new THREE.Line(geo, trailMaterial);
+                scene.add(trailLine);
+            }
+        }
+
+        // ─── Deviation tracking ─────────────────────────────
+        let maxDeviation = 0;
+
+        function computeDeviation() {
+            // Find closest planned path point at z ~ 0
+            let minDist = Infinity;
+            for (const p of plannedPath) {
+                if (p.z > 50) break; // only look at nearby planned path
+                const dx = ship.x - p.x;
+                const dy = ship.y - p.y;
+                const d = Math.sqrt(dx * dx + dy * dy);
+                if (d < minDist) minDist = d;
+            }
+            if (minDist < Infinity) {
+                maxDeviation = Math.max(maxDeviation, minDist);
+            }
+            return minDist < Infinity ? minDist : 0;
+        }
+
+        // ─── Main Update ────────────────────────────────────
+        let worldOffset = 0;
+        let spawnTimer = 0;
+
+        function update(dt) {
+            const moveSpeed = settings.speed * dt;
+            worldOffset += moveSpeed;
+
+            // Move & cull obstacles
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                const obs = obstacles[i];
+                obs.z -= moveSpeed;
+                obs.mesh.position.z = obs.z;
+                obs.ring.position.z = obs.z;
+                obs.mesh.rotation.y += obs.rotSpeed * dt;
+
+                // Pulse gravity ring opacity based on distance to ship
+                const distToShip = Math.sqrt(
+                    (obs.x - ship.x) ** 2 + (obs.y - ship.y) ** 2 + obs.z ** 2
+                );
+                const ringOpacity = Math.max(0, 0.2 - distToShip / 800) * (settings.gravity / 100);
+                obs.ring.material.opacity = ringOpacity;
+
+                if (obs.z < -150) {
+                    obstacleGroup.remove(obs.mesh);
+                    obstacleGroup.remove(obs.ring);
+                    obstacles.splice(i, 1);
+                }
+            }
+
+            // Spawn obstacles
+            spawnTimer += dt;
+            const spawnInterval = 1 / settings.density;
+            while (spawnTimer > spawnInterval) {
+                spawnObstacle();
+                spawnTimer -= spawnInterval;
+            }
+
+            // Replan path each frame
+            planPath();
+
+            // PD controller: steer toward planned path waypoint
+            let targetX = ship.x, targetY = ship.y;
+            if (plannedPath.length > 3) {
+                const lookAhead = Math.min(Math.floor(3 + settings.speed / 50), plannedPath.length - 1);
+                targetX = plannedPath[lookAhead].x;
+                targetY = plannedPath[lookAhead].y;
+            }
+
+            const errorX = targetX - ship.x;
+            const errorY = targetY - ship.y;
+            const dErrorX = (errorX - ship.prevErrorX) / Math.max(dt, 0.001);
+            const dErrorY = (errorY - ship.prevErrorY) / Math.max(dt, 0.001);
+            ship.prevErrorX = errorX;
+            ship.prevErrorY = errorY;
+
+            const Kp = settings.thrust;
+            const Kd = settings.thrust * 0.3;
+
+            let steerX = errorX * Kp + dErrorX * Kd;
+            let steerY = errorY * Kp + dErrorY * Kd;
+
+            // Clamp steering force
+            const maxSteer = 400;
+            const steerMag = Math.sqrt(steerX * steerX + steerY * steerY);
+            if (steerMag > maxSteer) {
+                steerX = (steerX / steerMag) * maxSteer;
+                steerY = (steerY / steerMag) * maxSteer;
+            }
+
+            // Gravity
+            const { gx, gy } = computeGravity(ship.x, ship.y);
+
+            // Integrate
+            ship.vx += (steerX + gx) * dt;
+            ship.vy += (steerY + gy) * dt;
+
+            // Damping
+            ship.vx *= 0.92;
+            ship.vy *= 0.92;
+
+            // Clamp velocity
+            const maxV = 180;
+            const v = Math.sqrt(ship.vx * ship.vx + ship.vy * ship.vy);
+            if (v > maxV) {
+                ship.vx = (ship.vx / v) * maxV;
+                ship.vy = (ship.vy / v) * maxV;
+            }
+
+            ship.x += ship.vx * dt;
+            ship.y += ship.vy * dt;
+            ship.x = Math.max(-220, Math.min(220, ship.x));
+            ship.y = Math.max(-140, Math.min(140, ship.y));
+
+            // Update ship mesh
+            shipGroup.position.set(ship.x, ship.y, 0);
+            shipGroup.rotation.z = -ship.vx * 0.015;
+            shipGroup.rotation.x = ship.vy * 0.008;
+
+            // Engine exhaust animation
+            const pulse = 0.8 + Math.sin(performance.now() * 0.01) * 0.2;
+            const flicker = 0.9 + Math.random() * 0.1;
+            for (const exh of exhausts) {
+                exh.scale.z = pulse * flicker * (1 + settings.speed / 300);
+                exh.material.opacity = 0.5 + pulse * 0.3;
+            }
+
+            // Engine lights follow ship
+            engineLightRight.position.set(ship.x + 5, ship.y - 1, -10);
+            engineLightLeft.position.set(ship.x - 5, ship.y - 1, -10);
+            engineLightCenter.position.set(ship.x, ship.y - 2, -10);
+            accentLight.position.set(ship.x, ship.y + 5, 5);
+
+            const lightPulse = 1.5 + Math.sin(performance.now() * 0.01) * 0.5;
+            engineLightRight.intensity = lightPulse * (1 + settings.speed / 400);
+            engineLightLeft.intensity = lightPulse * (1 + settings.speed / 400);
+            engineLightCenter.intensity = lightPulse * 0.8;
+
+            // Move grid with ship
+            gridHelper.position.x = Math.round(ship.x / 50) * 50;
+
+            // Trail
+            updateTrail(dt);
+
+            // Camera follows ship
+            controls.target.lerp(new THREE.Vector3(ship.x, ship.y, 50), 0.05);
+
+            // Fog
+            scene.fog.far = settings.fogDistance;
+
+            // HUD
+            const dev = computeDeviation();
+            document.getElementById('distance').textContent = Math.floor(worldOffset);
+            document.getElementById('deviation').textContent = dev.toFixed(1);
+            document.getElementById('maxDeviation').textContent = maxDeviation.toFixed(1);
+            document.getElementById('obstacleCount').textContent = obstacles.length;
+        }
+
+        // ─── Animation Loop ─────────────────────────────────
+        let lastTime = performance.now();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const now = performance.now();
+            const dt = Math.min((now - lastTime) / 1000, 0.1);
+            lastTime = now;
+
+            update(dt);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // ─── Resize ─────────────────────────────────────────
+        function onResize() {
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+        }
+        window.addEventListener('resize', onResize);
+
+        // ─── Controls ───────────────────────────────────────
+        const sliderBindings = [
+            ['gravitySlider', 'gravityValue', 'gravity'],
+            ['thrustSlider', 'thrustValue', 'thrust'],
+            ['speedSlider', 'speedValue', 'speed'],
+            ['densitySlider', 'densityValue', 'density'],
+            ['fogSlider', 'fogValue', 'fogDistance']
+        ];
+
+        for (const [sliderId, valueId, key] of sliderBindings) {
+            document.getElementById(sliderId).addEventListener('input', (e) => {
+                settings[key] = parseInt(e.target.value);
+                document.getElementById(valueId).textContent = e.target.value;
+            });
+        }
+
+        // ─── Start ──────────────────────────────────────────
+        animate();
+    </script>
+</body>
+</html>

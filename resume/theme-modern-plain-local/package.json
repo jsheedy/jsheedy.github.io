@@ -1,0 +1,31 @@
+{
+  "name": "jsonresume-theme-modern-plain-local",
+  "version": "1.2.2",
+  "description": "A clean, modern JSON Resume theme with a professional one-column layout, PT Sans typography, and optimized for single-page print output",
+  "main": "index.js",
+  "private": true,
+  "keywords": [
+    "jsonresume",
+    "jsonresume-theme",
+    "cv",
+    "resume",
+    "modern",
+    "plain",
+    "professional",
+    "one-column",
+    "print-optimized"
+  ],
+  "author": "Roman Pinchuk",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/roman-pinchuk/jsonresume-theme-modern-plain.git"
+  },
+  "bugs": {
+    "url": "https://github.com/roman-pinchuk/jsonresume-theme-modern-plain/issues"
+  },
+  "homepage": "https://github.com/roman-pinchuk/jsonresume-theme-modern-plain#readme",
+  "dependencies": {
+    "handlebars": "^4.7.9"
+  }
+}

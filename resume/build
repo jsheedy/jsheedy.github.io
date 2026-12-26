@@ -1,12 +1,21 @@
 #!/bin/bash
 
 JSON_RESUME_FILE="resume.json"
+THEME_URL="file://${PWD}/theme-modern-plain-local/index.js"
+OUTPUT_PDF="joseph-sheedy-resume.pdf"
 
 echo "watching for changes to ${JSON_RESUME_FILE}"
 
+build_resume() {
+  resumed render "${JSON_RESUME_FILE}" --theme "${THEME_URL}" --output resume.html
+  resumed export "${JSON_RESUME_FILE}" --theme "${THEME_URL}" --output "${OUTPUT_PDF}"
+}
+
+build_resume
+
 inotifywait -m -e close_write,moved_to ./ | while read -r path event file; do
     if [ "$file" = "${JSON_RESUME_FILE}" ]; then
-      echo "$path $event $file"  
-      resumed export -o joseph-sheedy-resume.pdf
+      echo "$path $event $file"
+      build_resume
     fi
 done
