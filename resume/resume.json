@@ -1,14 +1,14 @@
 {
   "basics": {
     "name": "Joseph L. Sheedy",
-    "label": "Staff Scientific Software & Data Engineer",
+    "label": "Technical Weather Lead, Scientific Software Leader, and Data Engineer",
     "email": "joseph.sheedy@gmail.com",
     "location": {
       "address": "Oakland, CA"
     },
     "phone": "",
     "url": "https://josephsheedy.com",
-    "summary": "Staff software engineer and team lead with M.S. in Atmospheric Science, building mission-critical weather systems for autonomous robotics and 20+ years in high-performance, large-scale engineering",
+    "summary": "Technical weather lead, software leader, and data engineer with an M.S. in Atmospheric Science and 20+ years of experience in large-scale engineering, building mission-critical weather systems for autonomous robotics and application-specific weather forecasting.",
     "profiles": [
       {
         "network": "GitHub",
@@ -24,6 +24,19 @@
   },
   "work": [
     {
+      "name": "Aeolus",
+      "location": "San Francisco, CA",
+      "position": "Head of Software Engineering",
+      "url": "https://aeolus.earth",
+      "startDate": "2026-02-04",
+      "endDate": "present",
+      "highlights": [
+        "Led a team of scientific software engineers in the architecture and development of a new weather modeling system",
+        "Designed a new atmospheric observational network",
+        "Handled DevOps and IT responsibilities before building a team to manage them"
+      ]
+    },
+    {
       "name": "Zipline",
       "location": "South San Francisco, CA",
       "position": "Staff Scientific Software Engineer",
@@ -32,11 +45,11 @@
       "endDate": "2025-12-10",
       "highlights": [
         "Conceptualized, architected, built, deployed, and maintained an operational weather nowcast system automating go/no-go decisions for thousands of daily commercial autonomous drone flights around the globe",
-        "Weather safety targets exceeded in commercial operations",
-        "Engineered Cloud-native services to generate and communicate nowcast and observational data",
-        "Joined Data Platform team to design and implement the company's log data lake and telemetry ETL+API services, unlocking fleet wide log analysis",
-        "Procured off the shelf ground weather stations, built ETL and API services, and integrated into the infrastructure",
-        "Installed and integrated end-to-end a remote weather satellite downlink station",
+        "Exceeded weather safety targets in commercial operations",
+        "Engineered cloud-native services to generate and communicate nowcast and observational data",
+        "Joined Data Platform team to design and implement the company's log data lake and telemetry ETL+API services, unlocking fleet-wide log analysis",
+        "Procured off the shelf ground weather stations, built ETL and API services, and integrated them into the infrastructure",
+        "Installed and integrated a remote weather satellite downlink station end to end",
         "Mentored engineers and drove projects end-to-end from concept through long-term maintenance"
       ]
     },
@@ -49,8 +62,8 @@
       "endDate": "2022-04-01",
       "highlights": [
         "Led Weather and Data Pipeline teams",
-        "Architected and developed first company data lake, unlocking fleet wide analytics",
-        "Built one-click end-to-end solution for offloading payload and telemetry data from drones over wired network or hand carried intelligent portable storage devices", 
+        "Architected and developed the company's first data lake, unlocking fleet wide analytics",
+        "Built one-click, end-to-end solution for offloading payload and telemetry data from drones over a wired network or using hand carried intelligent portable storage devices",
         "Re-engineered global weather forecast system from first principles resulting in higher quality forecasts for fleet operations and commercial applications teams while achieving orders-of-magnitude efficiency and cost improvements",
         "Designed and deployed cloud-native Python services using chunked gridded storage (Zarr, NetCDF) processing >100 GB of forecast data daily with low latency",
         "Owned Kubernetes deployments and observability infrastructure for production forecast platform, enabling path planning of a global autonomous fleet",
@@ -76,9 +89,9 @@
       "startDate": "2014-12-01",
       "endDate": "2017-08-01",
       "highlights": [
-        "Converted from Rooster Park contract to FTE after successful full rewrite of the Sea Around Us fisheries model and analysis tools",
+        "Converted from Rooster Park contract to FTE after a successful full rewrite of the Sea Around Us fisheries model and analysis tools",
         "Led migration of legacy Visual Basic / ASP.NET ecological modeling suite to high-performance Postgres/Python/Angular resulting in large usability and performance gains",
-        "Open-sourced core components including D3-based mapping framework to meet geographic projection requirements",
+        "Open-sourced core components including a D3-based mapping framework to meet geographic projection requirements",
         "Designed and shipped real-time RabbitMQ event system for radio-collar wildlife tracking",
         "Developed high-precision AR prototypes in Unity3D + Python/OpenCV/numpy for beacon-based localization",
         "Developed AR vision system for sporting events (US Patent 10,325,410: Augmented Reality For Enhancing Sporting Events)"
@@ -99,12 +112,10 @@
       "name": "Velotron Heavy Industries",
       "location": "Seattle, WA",
       "position": "Owner & Lead Developer",
-      "startDate": "2007-08-01",
-      "endDate": "2014-12-01",
       "highlights": [
         "Delivered dozens of commercial and research projects across weather, fisheries, energy, and interactive art",
-        "Built and commercially successful educational platform for poker with integrated e-commerce, video streaming, and social components",
-        "Created a gesture and voice controlled Windows application as prototype for smart appliances (Ember.js + C# .NET)",
+        "Built a commercially successful educational platform for poker with integrated e-commerce, video streaming, and social components",
+        "Created a gesture and voice controlled Windows application as a prototype for smart appliances (Ember.js + C# .NET)",
         "Designed weather model management systems and wind power forecast delivery portals"
       ]
     },
@@ -115,7 +126,7 @@
       "startDate": "2012-06-01",
       "endDate": "2014-03-01",
       "highlights": [
-        "Core engineer on distributed Django metadata extraction platform for oceanographic datasets",
+        "Core engineer on a distributed Django metadata extraction platform for oceanographic datasets",
         "Integrated proprietary formats, cloud storage, and multiple distributed task queues"
       ]
     },
@@ -200,22 +211,58 @@
     {
       "name": "Languages & Tools",
       "keywords": [
-        "Python", "Typescript", "UNIX shell", "Ruby", "Go", "C/C++", "C#", "Rust", "Java", 
-        "Kubernetes", "AWS", "FastAPI", "React", "deck.gl", "D3.js",
-        "GLSL", "Unity3D"
+        "Python",
+        "Julia",
+        "Typescript",
+        "UNIX shell",
+        "Ruby",
+        "Go",
+        "C/C++",
+        "C#",
+        "Rust",
+        "Java",
+        "Kubernetes",
+        "AWS",
+        "FastAPI",
+        "React",
+        "deck.gl",
+        "D3.js",
+        "GLSL",
+        "Unity3D"
       ]
     },
     {
       "name": "Data & Science",
       "keywords": [
-        "Numerical weather prediction", "Parquet", "Zarr", "NetCDF", "xarray", "Dask", "OpenCV", "scipy",
-        "DuckDB", "PostGIS", "H3", "Kafka", "RabbitMQ", "python-asyncio", "HRRR", "MRMS", "METAR", "ECMWF", "GOES", "EUMETSAT"
+        "Numerical weather prediction",
+        "Parquet",
+        "Zarr",
+        "NetCDF",
+        "xarray",
+        "Dask",
+        "OpenCV",
+        "scipy",
+        "DuckDB",
+        "PostGIS",
+        "H3",
+        "Kafka",
+        "python-asyncio",
+        "HRRR",
+        "MRMS",
+        "METAR",
+        "ECMWF",
+        "GOES",
+        "EUMETSAT"
       ]
     },
     {
       "name": "Leadership & Practices",
       "keywords": [
-        "Team lead", "Mentor", "System Architecture", "CI/CD", "Observability"
+        "Team lead",
+        "Mentor",
+        "System Architecture",
+        "CI/CD",
+        "Observability"
       ]
     }
   ],

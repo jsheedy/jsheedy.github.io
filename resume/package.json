@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "scripts": {
+    "render": "resumed render resume.json --theme file://$PWD/theme-modern-plain-local/index.js --output resume.html",
+    "export": "resumed export resume.json --theme file://$PWD/theme-modern-plain-local/index.js --output joseph-sheedy-resume.pdf",
+    "build": "./build"
+  },
+  "dependencies": {
+    "handlebars": "^4.7.9"
+  }
+}

@@ -1,0 +1,9 @@
+/home/velotron/git/jsheedy.github.io/experiments/webgpu-antigravity/target/wasm32-unknown-unknown/release/deps/wasm_bindgen_futures-8e6faef37802af1d.d: /home/velotron/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-futures-0.4.56/src/lib.rs /home/velotron/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-futures-0.4.56/src/queue.rs /home/velotron/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-futures-0.4.56/src/task/singlethread.rs
+
+/home/velotron/git/jsheedy.github.io/experiments/webgpu-antigravity/target/wasm32-unknown-unknown/release/deps/libwasm_bindgen_futures-8e6faef37802af1d.rlib: /home/velotron/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-futures-0.4.56/src/lib.rs /home/velotron/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-futures-0.4.56/src/queue.rs /home/velotron/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-futures-0.4.56/src/task/singlethread.rs
+
+/home/velotron/git/jsheedy.github.io/experiments/webgpu-antigravity/target/wasm32-unknown-unknown/release/deps/libwasm_bindgen_futures-8e6faef37802af1d.rmeta: /home/velotron/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-futures-0.4.56/src/lib.rs /home/velotron/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-futures-0.4.56/src/queue.rs /home/velotron/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-futures-0.4.56/src/task/singlethread.rs
+
+/home/velotron/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-futures-0.4.56/src/lib.rs:
+/home/velotron/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-futures-0.4.56/src/queue.rs:
+/home/velotron/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-futures-0.4.56/src/task/singlethread.rs:

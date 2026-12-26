@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Joseph L. Sheedy — Scientific Software Leader &amp; Data Engineer</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>@import url('https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400&display=swap');
+
+:root {
+    --primary-color: #4a89dc;
+    --primary-dark-color: #205bb5;
+    --text-color: #333;
+    --text-secondary-color: #555;
+    --border-color: #eee;
+    --background-color: #f0f0f0;
+    --white: #fff;
+    --section-spacing: 0.8rem;
+    --element-spacing: 0.4em;
+}
+
+*,
+::after,
+::before {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'PT Sans';
+}
+
+html {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    font-size: 10pt;
+    line-height: 1.2
+}
+
+body {
+    background-color: var(--background-color);
+    color: var(--text-color);
+    padding: 1rem 0
+}
+
+.resume-container {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 1rem auto;
+    background-color: var(--white);
+    padding: 15mm 10mm;
+    box-shadow: 0 0 10px rgba(0, 0, 0, .1);
+    display: flex;
+    flex-direction: column
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--primary-dark-color);
+    margin-bottom: .4em;
+    margin-top: .8em;
+    line-height: 1.1;
+    letter-spacing: .02em
+}
+
+.header-left h1 {
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--primary-color);
+    margin-bottom: .1em;
+    line-height: 1;
+    margin-top: 0;
+    letter-spacing: normal
+}
+
+h1 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: .3em;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: .2em;
+    color: var(--primary-dark-color);
+    margin-top: .8em
+}
+
+.summary h1 {
+    margin-top: 0
+}
+
+.notes h1 {
+    margin-top: 1rem
+}
+
+h2 {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--primary-color);
+    margin-top: 0;
+    letter-spacing: .02em
+}
+
+h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #333;
+    margin-top: 0;
+    margin-bottom: .4em;
+    letter-spacing: normal
+}
+
+li,
+p {
+    margin-bottom: .3em;
+    line-height: 1.3
+}
+
+ul {
+    list-style: none;
+    padding-left: 0
+}
+
+.experience-details ul {
+    list-style: disc;
+    padding-left: 1.5em
+}
+
+.experience-details li {
+    margin-bottom: 0.35em;
+    font-size: .95rem;
+    line-height: 1.35
+}
+
+b,
+strong {
+    font-weight: 700
+}
+
+.projects b,
+.summary strong {
+    color: #333
+}
+
+a {
+    color: var(--primary-color);
+    text-decoration: none
+}
+
+a:hover,
+a:focus {
+    text-decoration: underline;
+    outline: 2px solid #4a89dc;
+    outline-offset: 2px;
+}
+
+.resume-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid var(--primary-color);
+    padding-bottom: .8rem;
+    margin-bottom: .8rem
+}
+
+.header-left .availability,
+.header-left .job-title {
+    font-size: 1.1rem;
+    color: #555;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: normal
+}
+
+.header-left .availability {
+    font-size: 1rem;
+    font-weight: 400;
+    color: #333;
+    letter-spacing: normal
+}
+
+.header-right {
+    text-align: right;
+    font-size: .95rem;
+    line-height: 1.4
+}
+
+.header-right > span:first-of-type,
+.header-right > strong:first-of-type {
+    margin-bottom: 0.25em;
+    display: inline-block;
+}
+
+.header-right strong {
+    font-weight: 700
+}
+
+.social-links {
+    margin-top: .4em
+}
+
+.social-links a {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    color: #555 !important;
+    font-size: 1rem;
+    transition: color .2s ease
+}
+
+.social-links a:hover,
+.social-links a:focus {
+    color: #4a89dc !important;
+    outline: 2px solid #4a89dc;
+    outline-offset: 2px;
+}
+
+.social-links svg {
+    margin-right: .3em;
+    fill: currentColor;
+    vertical-align: -.15em
+}
+
+.social-links .separator {
+    color: #ccc;
+    margin: 0 .8em;
+    font-size: 1rem;
+    vertical-align: middle;
+    line-height: 1;
+}
+
+.main-content section {
+    margin-bottom: .8rem
+}
+
+.summary p {
+    font-size: 1rem;
+    line-height: 1.3
+}
+
+.tagline {
+    font-style: italic;
+    color: #555;
+    text-align: center;
+    margin-top: .6rem;
+    letter-spacing: .01em;
+}
+
+.summary-accent {
+    color: #3e3e3e;
+    font-weight: 600
+}
+
+.tech-keyword {
+    font-weight: 600;
+    color: #494949
+}
+
+.main-content {
+    display: block;
+    flex-grow: 1;
+}
+
+.experience-entry {
+    display: flex;
+    margin-bottom: .8rem
+}
+
+.date-cell {
+    flex: 0 0 auto;
+    min-width: 30pt;
+    max-width: 80pt;
+    text-align: right;
+    padding-right: 0.4em;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-secondary-color);
+    line-height: 1.1;
+    letter-spacing: normal
+}
+
+.date-cell span {
+    display: block
+}
+
+.date-cell .arrow {
+    color: var(--primary-color)
+}
+
+.experience-details {
+    flex-grow: 1;
+    min-width: 0;
+    padding-left: 0.2em;
+}
+
+.main-content section {
+    margin-bottom: 0.65rem;
+}
+
+.education-entry p {
+    margin-bottom: 0.2em;
+}
+
+.education-entry p:first-of-type {
+    margin-bottom: 0.6em;
+}
+
+.education-entry p:has(strong.certification) {
+    margin-bottom: 0.1em;
+}
+
+.education-entry strong {
+    color: var(--text-color);
+    font-weight: 700;
+    font-size: 1.05rem;
+    display: block;
+    margin-bottom: .1em;
+    letter-spacing: .02em
+}
+
+strong.certification {
+    font-weight: 600;
+    color: #666;
+    font-size: .98rem;
+    letter-spacing: .01em;
+    display: block;
+    margin-bottom: .05em
+}
+
+.education-entry span {
+    font-size: .95rem;
+    color: #555
+}
+
+.education-entry p > span {
+    font-weight: 300;
+    margin-left: 0.2em;
+    color: #666;
+    font-size: .9rem;
+}
+
+.education-entry p strong.certification {
+    display: inline;
+    margin-bottom: 0;
+}
+
+.education-entry p a {
+    display: inline;
+}
+
+.skills-entry {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2rem;
+}
+
+.skills-entry strong {
+    display: block;
+    color: var(--primary-color);
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin-bottom: 0.2em;
+    letter-spacing: .02em
+}
+
+.skills-entry span {
+    font-size: .95rem;
+    color: #555;
+    line-height: 1.35;
+    display: block;
+    margin-bottom: 0.4em;
+}
+
+.secondary-sections {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2rem;
+}
+
+.languages-table {
+    width: 100%;
+    border-collapse: collapse
+}
+
+.languages-table td {
+    padding: 0.1em 0;
+    font-size: .95rem;
+    vertical-align: top
+}
+
+.languages-table td:first-child {
+    font-weight: 700;
+    color: var(--primary-color);
+    padding-right: 1em;
+    font-size: 1.05rem;
+    letter-spacing: .02em
+}
+
+.languages-table td:last-child {
+    color: #555;
+    font-weight: 700
+}
+
+.projects p {
+    font-size: .95rem;
+    line-height: 1.3;
+    color: #555
+}
+
+.cultural-values h1,
+.notes h1 {
+    color: #205bb5
+}
+
+.cultural-values ul,
+.notes ul {
+    list-style: disc;
+    padding-left: 1.5em;
+    font-size: .9rem;
+    color: #555;
+    line-height: 1.15
+}
+
+.cultural-values li,
+.notes li {
+    margin-bottom: 0.15em
+}
+
+.projects-list li {
+    margin-bottom: 0.1em;
+}
+
+.main-content h1 {
+    margin-bottom: 0.2em;
+    margin-top: 0.5em;
+}
+
+.experience-details h3 {
+    margin-bottom: 0.5em;
+}
+
+.experience-details h2 {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--primary-color);
+    margin-top: 0;
+    letter-spacing: .02em;
+}
+
+.experience-details h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #666;
+    margin-top: 0;
+    margin-bottom: 0.5em;
+    letter-spacing: normal;
+}
+
+.company-url {
+    color: #888;
+    text-decoration: none;
+    font-weight: 400;
+    font-size: 0.95em;
+    transition: color 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+}
+
+.company-url:hover,
+.company-url:focus {
+    color: #4a89dc;
+    text-decoration: none;
+    outline: 2px solid #4a89dc;
+    outline-offset: 2px;
+}
+
+.location {
+    font-weight: 400;
+    font-size: 0.95em;
+    color: #777;
+    margin-left: 0.5em;
+    letter-spacing: normal;
+}
+
+.location-country {
+    font-weight: 400;
+    font-size: 0.9em;
+    color: #888;
+    letter-spacing: normal;
+    margin-left: 0.3em;
+    vertical-align: baseline;
+}
+
+.experience-details h3 .separator {
+    color: #bbb;
+    margin: 0 0.4em;
+    font-weight: 300;
+    font-size: 0.95em;
+    vertical-align: baseline;
+}
+
+@media print {
+    @page {
+        size: A4;
+        margin: 1mm 1mm 0 1mm
+    }
+    html {
+        font-size: 10pt;
+        line-height: 1.2;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact
+    }
+    body {
+        background-color: #fff !important;
+        padding: 5mm 0 !important
+    }
+    .resume-container {
+        width: 100% !important;
+        min-height: auto !important;
+        margin: 0 !important;
+        padding: 4mm 7mm !important;
+        box-shadow: none !important;
+        border: none !important
+    }
+    .resume-header {
+        padding-bottom: .2rem !important;
+        margin-bottom: .25rem !important;
+        border-bottom: 1px solid #4a89dc !important
+    }
+    .main-content section {
+        margin-bottom: 0.3rem !important;
+    }
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        margin-top: .2em !important;
+        margin-bottom: .05em !important;
+        letter-spacing: normal !important
+    }
+    h1 {
+        font-size: 1.1rem;
+        border-bottom-color: var(--border-color);
+        color: var(--primary-dark-color)
+    }
+    .header-left h1 {
+        font-size: 1.6rem;
+        color: var(--primary-color)
+    }
+    h2 {
+        font-size: 1.05rem;
+        color: var(--primary-color)
+    }
+    h3 {
+        font-size: .95rem;
+        color: var(--text-secondary-color);
+        font-weight: 600;
+        margin-bottom: 0.25em;
+    }
+    .experience-details h3 a {
+        color: #333 !important;
+        text-decoration: none !important;
+    }
+    .cultural-values h1,
+    .professional-approach h1,
+    .notes h1 {
+        font-size: 1.05rem;
+        margin-top: .4em;
+    }
+    li,
+    p,
+    span {
+        line-height: 1.18;
+        margin-bottom: .1em;
+        widows: 2;
+        orphans: 2
+    }
+    .languages-table td:last-child {
+        color: #333 !important
+    }
+    .experience-entry {
+        margin-bottom: 0.15rem !important;  /* Reduced from 0.2rem */
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+    .experience-details ul {
+        margin-bottom: 0.1rem;
+    }
+    .experience-details {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+    .main-content section {
+        margin-bottom: 0.25rem;
+    }
+    .experience-details li {
+        font-size: .85rem;
+        margin-bottom: 0.1em;
+        line-height: 1.15;
+    }
+    .experience-details h2,
+    .experience-details h3 {
+        margin-bottom: 0.2em;
+    }
+    .education-entry strong,
+    strong.certification {
+        font-size: .85rem !important;
+        letter-spacing: normal
+    }
+    .cultural-values ul,
+    .professional-approach ul,
+    .notes ul,
+    .projects p {
+        font-size: .85rem;
+        line-height: 1.15
+    }
+    a {
+        text-decoration: none !important
+    }
+    .social-links svg {
+        fill: currentColor
+    }
+    .skills-entry {
+        column-gap: 1.5rem;
+    }
+    .secondary-sections {
+        column-gap: 1.5rem;
+    }
+    .education-entry p > span {
+        font-weight: 300 !important;
+        color: #555 !important;
+        font-size: .85rem !important;
+    }
+    .notes { page-break-before: avoid; }
+}
+
+@media screen and (max-width: 768px) {
+    body {
+        padding: 0;
+        background-color: #fff;
+    }
+
+    .resume-container {
+        width: 100%;
+        min-height: auto;
+        margin: 0;
+        padding: 1rem;
+        box-shadow: none;
+    }
+
+    .resume-header {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    .header-left {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .header-right {
+        text-align: right;
+        flex-shrink: 0;
+        font-size: 0.85rem;
+    }
+
+    .main-content section {
+        margin-bottom: 1.5rem;
+    }
+
+    .skills-entry {
+        grid-template-columns: 1fr;
+        column-gap: 0;
+    }
+
+    .secondary-sections {
+        grid-template-columns: 1fr;
+        column-gap: 0;
+    }
+
+    .experience-entry {
+        flex-direction: column;
+        margin-bottom: 1.2rem;
+    }
+
+    .date-cell {
+        flex: none;
+        text-align: left;
+        padding-right: 0;
+        margin-bottom: 0.3em;
+        font-size: 0.9rem;
+        display: flex;
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+    }
+
+    .date-cell span {
+        display: inline;
+    }
+
+    .date-cell .arrow {
+        margin: 0 0.4em;
+        font-size: 0;
+    }
+
+    .date-cell .arrow::after {
+        content: "→";
+        font-size: 0.9rem;
+    }
+
+    .header-left h1 {
+        font-size: 1.6rem;
+    }
+
+    .header-left .job-title {
+        font-size: 1rem;
+    }
+
+    h1 {
+        font-size: 1.1rem;
+    }
+
+    h2 {
+        font-size: 1rem;
+    }
+
+    h3 {
+        font-size: 0.95rem;
+    }
+
+    .social-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .social-links .separator {
+        display: none;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .resume-container {
+        padding: 0.8rem;
+    }
+
+    .resume-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.6rem;
+    }
+
+    .header-right {
+        text-align: left;
+        font-size: 0.8rem;
+    }
+
+    .header-left h1 {
+        font-size: 1.4rem;
+    }
+
+    .header-left .job-title {
+        font-size: 0.95rem;
+    }
+
+    h1 {
+        font-size: 1rem;
+    }
+
+    .experience-details li,
+    .summary p,
+    .education-entry span,
+    .skills-entry span {
+        font-size: 0.9rem;
+    }
+}
+</style>
+</head>
+<body>
+<div class="resume-container" aria-label="Resume of Joseph L. Sheedy" role="main">
+    <header class="resume-header">
+        <div class="header-left">
+            <h1>JOSEPH L. SHEEDY</h1>
+            <p class="job-title">Scientific Software Leader &amp; Data Engineer</p>
+        </div>
+        <div class="header-right">
+            <span></span><br>
+            <br><strong><a href="mailto:joseph.sheedy@gmail.com" style="color: inherit; text-decoration: none;">joseph.sheedy@gmail.com</a></strong><br>
+            <div class="social-links">
+                <span class="separator">|</span>
+                <a aria-label="GitHub Profile" href="https://github.com/jsheedy" rel="noopener noreferrer nofollow" target="_blank">
+
+                    <svg fill="currentColor" height="1em" style="vertical-align: -.125em" viewBox="0 0 16 16" width="1em">
+                        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+                    </svg>
+                    jsheedy
+                    
+                </a>
+                <span class="separator">|</span>
+                <a aria-label="LinkedIn Profile" href="https://www.linkedin.com/in/joseph-sheedy" rel="noopener noreferrer nofollow" target="_blank">
+                    <svg fill="currentColor" height="1em" style="vertical-align: -.125em" viewBox="0 0 24 24" width="1em">
+                        <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                    </svg>
+                    josephsheedy
+                    
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-content">
+        <section class="summary">
+            <h1>SUMMARY</h1>
+            <p>Software engineer and team lead with M.S. in Atmospheric Science, building mission-critical weather systems for autonomous robotics, application specific weather forecasting, and 20+ years in high-performance, large-scale engineering</p>
+        </section>
+
+        <section class="skills">
+            <h1>SKILLS</h1>
+            <div class="skills-entry">
+                <p><strong>Languages &amp; Tools</strong>
+                <span>Python, Typescript, UNIX shell, Ruby, Go, C/C++, C#, Rust, Java, Kubernetes, AWS, FastAPI, React, deck.gl, D3.js, GLSL, Unity3D</span></p>
+                <p><strong>Data &amp; Science</strong>
+                <span>Numerical weather prediction, Parquet, Zarr, NetCDF, xarray, Dask, OpenCV, scipy, DuckDB, PostGIS, H3, Kafka, RabbitMQ, python-asyncio, HRRR, MRMS, METAR, ECMWF, GOES, EUMETSAT</span></p>
+                <p><strong>Leadership &amp; Practices</strong>
+                <span>Team lead, Mentor, System Architecture, CI/CD, Observability</span></p>
+            </div>
+        </section>
+
+        <section class="experience">
+            <h1>EXPERIENCE</h1>
+            <article class="experience-entry">
+                <div class="date-cell">
+                    <span>2026</span>
+                    <span class="arrow">↑</span>
+                    <span>2026</span>
+                </div>
+                <div class="experience-details">
+                    <h2>Head of Software Engineering</h2>
+                    <h3>
+                        Aeolus
+                        <a href="https://aeolus.earth" target="_blank" rel="noopener noreferrer nofollow" class="company-url">
+                            <svg fill="currentColor" height="0.85em" style="vertical-align: -.05em; margin-left: 0.3em; margin-right: 0.2em;" viewBox="0 0 24 24" width="0.85em">
+                                <path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/>
+                            </svg>
+                            aeolus.earth
+                        </a>
+                        <span class="separator">|</span>
+                        <span class="location-country">San Francisco, CA</span>
+                    </h3>
+                    <ul>
+                        <li>Led a team of scientific software engineers in architecture and development of a new weather modeling system</li>
+                        <li>Technical design of new atmospheric observational network</li>
+                        <li>Handled devops and IT roles before building a team to manage it</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="experience-entry">
+                <div class="date-cell">
+                    <span>2025</span>
+                    <span class="arrow">↑</span>
+                    <span>2022</span>
+                </div>
+                <div class="experience-details">
+                    <h2>Staff Scientific Software Engineer</h2>
+                    <h3>
+                        Zipline
+                        <a href="https://www.zipline.com" target="_blank" rel="noopener noreferrer nofollow" class="company-url">
+                            <svg fill="currentColor" height="0.85em" style="vertical-align: -.05em; margin-left: 0.3em; margin-right: 0.2em;" viewBox="0 0 24 24" width="0.85em">
+                                <path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/>
+                            </svg>
+                            zipline.com
+                        </a>
+                        <span class="separator">|</span>
+                        <span class="location-country">South San Francisco, CA</span>
+                    </h3>
+                    <ul>
+                        <li>Conceptualized, architected, built, deployed, and maintained an operational weather nowcast system automating go/no-go decisions for thousands of daily commercial autonomous drone flights around the globe</li>
+                        <li>Weather safety targets exceeded in commercial operations</li>
+                        <li>Engineered Cloud-native services to generate and communicate nowcast and observational data</li>
+                        <li>Joined Data Platform team to design and implement the company's log data lake and telemetry ETL+API services, unlocking fleet wide log analysis</li>
+                        <li>Procured off the shelf ground weather stations, built ETL and API services, and integrated into the infrastructure</li>
+                        <li>Installed and integrated end-to-end a remote weather satellite downlink station</li>
+                        <li>Mentored engineers and drove projects end-to-end from concept through long-term maintenance</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="experience-entry">
+                <div class="date-cell">
+                    <span>2022</span>
+                    <span class="arrow">↑</span>
+                    <span>2018</span>
+                </div>
+                <div class="experience-details">
+                    <h2>Senior Weather Forecast Engineer &amp; Platform Engineer</h2>
+                    <h3>
+                        Saildrone
+                        <a href="https://www.saildrone.com" target="_blank" rel="noopener noreferrer nofollow" class="company-url">
+                            <svg fill="currentColor" height="0.85em" style="vertical-align: -.05em; margin-left: 0.3em; margin-right: 0.2em;" viewBox="0 0 24 24" width="0.85em">
+                                <path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/>
+                            </svg>
+                            saildrone.com
+                        </a>
+                        <span class="separator">|</span>
+                        <span class="location-country">Alameda, CA</span>
+                    </h3>
+                    <ul>
+                        <li>Led Weather and Data Pipeline teams</li>
+                        <li>Architected and developed first company data lake, unlocking fleet wide analytics</li>
+                        <li>Built one-click end-to-end solution for offloading payload and telemetry data from drones over wired network or hand carried intelligent portable storage devices</li>
+                        <li>Re-engineered global weather forecast system from first principles resulting in higher quality forecasts for fleet operations and commercial applications teams while achieving orders-of-magnitude efficiency and cost improvements</li>
+                        <li>Designed and deployed cloud-native Python services using chunked gridded storage (Zarr, NetCDF) processing >100 GB of forecast data daily with low latency</li>
+                        <li>Owned Kubernetes deployments and observability infrastructure for production forecast platform, enabling path planning of a global autonomous fleet</li>
+                        <li>Mentored engineers and drove projects end-to-end from concept through long-term maintenance</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="experience-entry">
+                <div class="date-cell">
+                    <span>2018</span>
+                    <span class="arrow">↑</span>
+                    <span>2018</span>
+                </div>
+                <div class="experience-details">
+                    <h2>Senior Software Developer</h2>
+                    <h3>
+                        Rooster Park
+                        <span class="separator">|</span>
+                        <span class="location-country">Seattle, WA</span>
+                    </h3>
+                    <ul>
+                        <li>Founding full stack engineer for a political domain analytics engine and CMS</li>
+                        <li>Stood up React frontend, Python backend, AWS infrastructure, and CI/CD for hyper-growth phase</li>
+                    </ul>
+                </div>
+            </article>
+        </section>
+
+
+        <div class="secondary-sections">
+            <section class="education">
+                <h1>EDUCATION</h1>
+                <div class="education-entry">
+                    <p>
+                        <strong>
+                        M.S. Atmospheric Science
+                        </strong>
+                        <span>- University of Alaska Fairbanks (2000)</span>
+                    </p>
+                </div>
+                <div class="education-entry">
+                    <p>
+                        <strong>
+                        B.S. Atmospheric Science
+                        </strong>
+                        <span>- University of Washington (1998)</span>
+                    </p>
+                </div>
+                <div class="education-entry">
+                    <p>
+                        <strong>
+                        B.S. Physics
+                        </strong>
+                        <span>- University of Washington (1998)</span>
+                    </p>
+                </div>
+                <div class="education-entry">
+                    <p>
+                        <strong class="certification">Neural Networks and Deep Learning</strong>
+                        <span>(Coursera (deeplearning.ai))</span>
+                    </p>
+                </div>
+            </section>
+
+        </div>
+    </div>
+</div>
+</body>
+</html>
