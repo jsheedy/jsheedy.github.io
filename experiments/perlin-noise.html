@@ -4,80 +4,62 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width,initial-scale=1">
 	<title>Perlin/Simplex Noise</title>
+	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e131d'/%3E%3Cpath d='M8 22L16 8l8 14H8z' fill='none' stroke='%2322d3ee' stroke-width='2.5' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='17' r='2.5' fill='%2310b981'/%3E%3C/svg%3E">
 	<link rel="stylesheet" href="styles/terminal-theme.css">
 	<script src="js/vector-math.js"></script>
 	<script src="js/canvas-utils.js"></script>
 	<style>
-		/* Experiment-specific styles for perlin-noise.html */
 		html, body { height: 100%; }
 
 		.main-container {
 			display: flex;
 			flex: 1;
+			min-height: 0;
 			overflow: hidden;
 		}
 
 		.sidebar {
-			background: linear-gradient(180deg, #0f1e0f 0%, #071207 100%);
-			width: 280px;
+			background: var(--surface);
+			width: 268px;
+			flex-shrink: 0;
 			overflow-y: auto;
-			border-right: 2px solid #00ff41;
-			box-shadow: 5px 0 30px rgba(0,255,65,0.2);
+			border-right: 1px solid var(--border);
 		}
 
-		.sidebar-content {
-			padding: 20px;
-		}
+		.sidebar-content { padding: 16px; }
 
 		.sidebar-section {
-			padding: 15px;
-			margin-bottom: 20px;
-			background: #001a00;
-			border-radius: 4px;
-			border: 2px solid #00ff4140;
+			padding: 14px;
+			margin-bottom: 12px;
+			background: var(--surface-2);
+			border-radius: var(--radius-md);
+			border: 1px solid var(--border);
 		}
 
 		.sidebar h2 {
-			font-size: 14px;
+			font-size: 11px;
+			font-weight: 600;
 			text-transform: uppercase;
-			letter-spacing: 2px;
-			color: #00ff41;
-			text-shadow: 0 0 10px #00ff41;
-			margin-bottom: 15px;
-			border-bottom: 1px solid #00ff4140;
-			padding-bottom: 8px;
+			letter-spacing: 0.08em;
+			color: var(--text-strong);
+			margin-bottom: 10px;
+			border-bottom: 1px solid var(--border);
+			padding-bottom: 6px;
 		}
 
-		.sidebar p {
-			font-size: 11px;
-			line-height: 1.6;
-			color: #00ff41aa;
-			margin-bottom: 12px;
-		}
-
-		.sidebar code {
-			background: #000;
-			padding: 2px 6px;
-			border: 1px solid #00ff4140;
-			border-radius: 2px;
-			font-size: 10px;
-			color: #00ff41;
-		}
-
-		.sidebar ul {
-			margin-left: 20px;
-			margin-bottom: 12px;
-		}
-
-		.sidebar li {
-			font-size: 11px;
-			line-height: 1.6;
-			color: #00ff41aa;
+		.sidebar p, .sidebar li {
+			font-size: 12px;
+			line-height: 1.55;
+			color: var(--text-muted);
 			margin-bottom: 8px;
 		}
 
+		.sidebar strong { color: var(--text-strong); }
+		.sidebar ul { margin-left: 16px; margin-bottom: 8px; }
+
 		.canvas-wrapper {
 			flex: 1;
+			min-width: 0;
 			display: flex;
 			flex-direction: column;
 			position: relative;
@@ -85,12 +67,13 @@
 
 		.canvas-container {
 			flex: 1;
+			min-height: 0;
 			position: relative;
 			overflow: hidden;
 			display: flex;
 			align-items: center;
 			justify-content: center;
-			background: #000;
+			background: var(--canvas-bg);
 		}
 
 		canvas {
@@ -101,145 +84,75 @@
 		}
 
 		.control-panel {
-			background: linear-gradient(180deg, #0f1e0f 0%, #071207 100%);
-			border-top: 2px solid #00ff41;
-			padding: 15px 20px;
-			box-shadow: 0 -5px 30px rgba(0,255,65,0.3);
+			padding: 12px 18px;
 			display: grid;
-			grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-			gap: 15px;
+			grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+			gap: 10px 18px;
+			align-items: center;
 		}
 
 		.control-group {
 			display: flex;
 			flex-direction: column;
 			gap: 6px;
+			min-width: 0;
 		}
 
 		.control-row {
 			display: flex;
 			align-items: center;
-			gap: 10px;
+			gap: 8px;
+			min-width: 0;
 		}
 
-		label {
-			color: #00ff41;
-			font-size: 11px;
-			text-transform: uppercase;
-			letter-spacing: 1px;
-			min-width: 90px;
-			text-shadow: 0 0 5px #00ff41;
-			font-weight: bold;
+		.control-row label {
+			min-width: 78px;
+			font-size: 10.5px;
+			white-space: nowrap;
 		}
 
-		input[type="range"] {
+		.control-row input[type="range"],
+		.control-row select {
 			flex: 1;
-			height: 4px;
-			background: #001a00;
-			border: 1px solid #00ff41;
-			outline: none;
-			-webkit-appearance: none;
-			box-shadow: 0 0 10px rgba(0,255,65,0.2);
+			min-width: 0;
 		}
 
-		input[type="range"]::-webkit-slider-thumb {
-			-webkit-appearance: none;
-			width: 14px;
-			height: 14px;
-			background: #00ff41;
-			cursor: pointer;
-			border-radius: 50%;
-			box-shadow: 0 0 8px #00ff41;
-		}
-
-		input[type="range"]::-moz-range-thumb {
-			width: 14px;
-			height: 14px;
-			background: #00ff41;
-			cursor: pointer;
-			border-radius: 50%;
-			border: none;
-			box-shadow: 0 0 8px #00ff41;
+		.control-row input[type="number"] {
+			width: 78px;
+			min-width: 0;
+			flex: 1;
 		}
 
 		.value-display {
-			color: #0f0;
-			font-weight: bold;
-			min-width: 50px;
+			min-width: 36px;
 			text-align: right;
 			font-size: 11px;
-			text-shadow: 0 0 8px #00ff41;
-		}
-
-		select, input[type="number"] {
-			background: #001a00;
-			color: #00ff41;
-			border: 2px solid #00ff4133;
-			padding: 4px 8px;
-			font-family: inherit;
-			font-size: 11px;
-			border-radius: 3px;
-		}
-
-		select:focus, input[type="number"]:focus {
-			outline: none;
-			border-color: #00ff41;
-		}
-
-		button {
-			background: #001a00;
-			color: #00ff41;
-			border: 2px solid #00ff41;
-			padding: 6px 14px;
-			font-family: inherit;
-			font-size: 11px;
-			cursor: pointer;
-			text-transform: uppercase;
-			letter-spacing: 1px;
-			transition: all 0.15s;
-			border-radius: 3px;
-			box-shadow: 0 0 10px rgba(0,255,65,0.3);
-		}
-
-		button:hover {
-			background: #00ff41;
-			color: #000;
-			box-shadow: 0 0 20px #00ff41;
-		}
-
-		button:active {
-			transform: scale(0.97);
 		}
 
 		.stats {
 			position: absolute;
 			top: 12px;
 			right: 12px;
-			background: rgba(0,26,0,0.85);
-			border: 1px solid #00ff4133;
-			padding: 10px 14px;
+			display: flex;
+			gap: 14px;
+			background: var(--surface-overlay);
+			backdrop-filter: blur(10px);
+			border: 1px solid var(--border);
+			padding: 8px 14px;
+			font-family: var(--font-mono);
 			font-size: 11px;
-			line-height: 1.6;
-			border-radius: 3px;
-			box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+			border-radius: var(--radius-md);
+			pointer-events: none;
 		}
 
 		.stats div {
 			display: flex;
-			justify-content: space-between;
-			gap: 12px;
+			align-items: center;
+			gap: 6px;
 		}
 
-		.stats .label {
-			color: #00ff4199;
-		}
-
-		.stats .value {
-			color: #00ff41;
-			font-weight: bold;
-		}
-
-		/* Scanline effect now provided by terminal-theme.css */
+		.stats .label { color: var(--text-muted); }
+		.stats .value { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
 	</style>
 </head>
 <body>

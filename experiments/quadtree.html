@@ -3,172 +3,48 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quadtree Collision Detection</title>
+    <title>Quadtree Collision Lab</title>
+	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e131d'/%3E%3Cpath d='M8 22L16 8l8 14H8z' fill='none' stroke='%2322d3ee' stroke-width='2.5' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='17' r='2.5' fill='%2310b981'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="styles/terminal-theme.css">
     <style>
-        body {
-            margin: 0;
-            padding: 20px;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
+        .quad-controls {
             display: flex;
-            flex-direction: column;
+            flex-wrap: wrap;
+            gap: 14px 20px;
             align-items: center;
+            justify-content: space-between;
         }
-        
-        .container {
-            background: white;
-            border-radius: 12px;
-            padding: 20px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-            max-width: 900px;
-            width: 100%;
+        .quad-controls .stats {
+            grid-template-columns: repeat(4, 1fr);
+            min-width: 310px;
+            flex: 0 0 auto;
         }
-        
-        h1 {
-            margin: 0 0 10px 0;
-            color: #333;
-            font-size: 28px;
+        .quad-controls .control-group {
+            flex: 1 1 130px;
+            max-width: 180px;
         }
-        
-        .description {
-            color: #666;
-            margin-bottom: 20px;
-            line-height: 1.5;
-        }
-        
-        canvas {
-            border: 2px solid #333;
-            border-radius: 8px;
-            display: block;
-            margin: 0 auto 20px;
-            background: #f8f9fa;
-            cursor: crosshair;
-        }
-        
-        .controls {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-        
-        .control-group {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-        
-        label {
-            font-weight: 600;
-            color: #555;
-            font-size: 14px;
-        }
-        
-        input[type="range"] {
-            width: 100%;
-        }
-        
-        button {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 600;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-        
-        button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-        }
-        
-        button:active {
-            transform: translateY(0);
-        }
-        
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 10px;
-            margin-top: 20px;
-        }
-        
-        .stat {
-            background: #f8f9fa;
-            padding: 12px;
-            border-radius: 6px;
-            text-align: center;
-        }
-        
-        .stat-value {
-            font-size: 24px;
-            font-weight: bold;
-            color: #667eea;
-        }
-        
-        .stat-label {
-            font-size: 12px;
-            color: #666;
-            margin-top: 4px;
-        }
-        
         .checkbox-group {
-            display: flex;
+            flex: 0 0 auto !important;
+            flex-direction: row;
             align-items: center;
             gap: 8px;
         }
-        
-        input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
-            cursor: pointer;
+        .checkbox-group label { cursor: pointer; white-space: nowrap; }
+        .quad-controls .button-group {
+            flex: 0 0 auto;
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Quadtree Collision Detection</h1>
-        <p class="description">
-            A quadtree spatially partitions objects into a tree structure, making collision detection O(n log n) instead of O(n²). 
-            Click to add particles. Colliding particles turn red!
-        </p>
-        
-        <canvas id="canvas" width="800" height="600"></canvas>
-        
-        <div class="controls">
-            <div class="control-group">
-                <label>Particle Count: <span id="countValue">50</span></label>
-                <input type="range" id="particleCount" min="10" max="10000" value="50" step="10">
-            </div>
-            
-            <div class="control-group">
-                <label>Particle Size: <span id="sizeValue">8</span></label>
-                <input type="range" id="particleSize" min="4" max="20" value="8" step="2">
-            </div>
-            
-            <div class="control-group">
-                <label>Max Capacity: <span id="capacityValue">4</span></label>
-                <input type="range" id="maxCapacity" min="1" max="10" value="4" step="1">
-            </div>
-            
-            <div class="control-group">
-                <label>Max Speed: <span id="speedValue">4</span></label>
-                <input type="range" id="maxSpeed" min="1" max="10" value="4" step="0.5">
-            </div>
-            
-            <div class="control-group checkbox-group">
-                <input type="checkbox" id="showQuadtree" checked>
-                <label for="showQuadtree">Show Quadtree</label>
-            </div>
-            
-            <button onclick="resetParticles()">Reset Particles</button>
-            <button onclick="toggleAnimation()">Pause/Resume</button>
-        </div>
-        
+    <div class="title-bar">
+        <a href="index.html" class="back-link">Experiments</a>
+        <div class="title-text">Quadtree Collision Lab</div>
+        <div class="title-subtitle">Recursive Spatial Subdivision · O(n log n) Broad-Phase Detection</div>
+    </div>
+
+    <canvas id="canvas"></canvas>
+
+    <div class="control-panel quad-controls">
         <div class="stats">
             <div class="stat">
                 <div class="stat-value" id="collisionCount">0</div>
@@ -180,18 +56,57 @@
             </div>
             <div class="stat">
                 <div class="stat-value" id="nodeCount">0</div>
-                <div class="stat-label">Quadtree Nodes</div>
+                <div class="stat-label">Nodes</div>
             </div>
             <div class="stat">
                 <div class="stat-value" id="fps">60</div>
                 <div class="stat-label">FPS</div>
             </div>
         </div>
+
+        <div class="control-group">
+            <label>Particles <span class="value-display" id="countValue">80</span></label>
+            <input type="range" id="particleCount" min="10" max="2000" value="80" step="10">
+        </div>
+
+        <div class="control-group">
+            <label>Particle Size <span class="value-display" id="sizeValue">7</span></label>
+            <input type="range" id="particleSize" min="3" max="20" value="7" step="1">
+        </div>
+
+        <div class="control-group">
+            <label>Cell Capacity <span class="value-display" id="capacityValue">4</span></label>
+            <input type="range" id="maxCapacity" min="1" max="10" value="4" step="1">
+        </div>
+
+        <div class="control-group">
+            <label>Max Speed <span class="value-display" id="speedValue">3.5</span></label>
+            <input type="range" id="maxSpeed" min="0.5" max="10" value="3.5" step="0.5">
+        </div>
+
+        <div class="control-group checkbox-group">
+            <input type="checkbox" id="showQuadtree" checked>
+            <label for="showQuadtree">Show Quadtree Grid</label>
+        </div>
+
+        <div class="button-group">
+            <button onclick="resetParticles()">Reset</button>
+            <button onclick="toggleAnimation()">Pause / Resume</button>
+        </div>
     </div>
 
     <script>
         const canvas = document.getElementById('canvas');
         const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            const titleBar = document.querySelector('.title-bar');
+            const controlPanel = document.querySelector('.control-panel');
+            canvas.width = window.innerWidth;
+            canvas.height = Math.max(200, window.innerHeight - titleBar.offsetHeight - controlPanel.offsetHeight);
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
         
         // Quadtree implementation
         class Rectangle {
@@ -286,7 +201,7 @@
             }
             
             draw(ctx) {
-                ctx.strokeStyle = 'rgba(100, 100, 100, 0.3)';
+                ctx.strokeStyle = 'rgba(34, 211, 238, 0.22)';
                 ctx.lineWidth = 1;
                 ctx.strokeRect(
                     this.boundary.x - this.boundary.width,
@@ -344,10 +259,10 @@
             draw(ctx) {
                 ctx.beginPath();
                 ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-                ctx.fillStyle = this.colliding ? '#ff4757' : '#667eea';
+                ctx.fillStyle = this.colliding ? 'rgba(244, 63, 94, 0.9)' : 'rgba(34, 211, 238, 0.78)';
                 ctx.fill();
-                ctx.strokeStyle = this.colliding ? '#ff3838' : '#5568d3';
-                ctx.lineWidth = 2;
+                ctx.strokeStyle = this.colliding ? '#fda4af' : '#67e8f9';
+                ctx.lineWidth = 1.5;
                 ctx.stroke();
             }
             
@@ -361,10 +276,10 @@
         
         // Game state
         let particles = [];
-        let particleCount = 50;
-        let particleSize = 8;
+        let particleCount = 80;
+        let particleSize = 7;
         let maxCapacity = 4;
-        let maxSpeed = 4;
+        let maxSpeed = 3.5;
         let showQuadtree = true;
         let animating = true;
         let lastTime = performance.now();

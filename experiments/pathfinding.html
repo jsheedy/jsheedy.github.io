@@ -4,76 +4,68 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pathfinding Algorithm Visualization</title>
+	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e131d'/%3E%3Cpath d='M8 22L16 8l8 14H8z' fill='none' stroke='%2322d3ee' stroke-width='2.5' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='17' r='2.5' fill='%2310b981'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="styles/terminal-theme.css">
     <style>
-
         .main-container {
             display: flex;
             flex: 1;
+            min-height: 0;
             overflow: hidden;
         }
 
         .sidebar {
-            background: linear-gradient(180deg, #0f1e0f 0%, #071207 100%);
-            width: 280px;
+            background: var(--surface);
+            width: 268px;
+            flex-shrink: 0;
             overflow-y: auto;
-            border-right: 2px solid #00ff41;
-            box-shadow: 5px 0 30px rgba(0, 255, 65, 0.2);
+            border-right: 1px solid var(--border);
         }
 
-        .sidebar-content {
-            padding: 20px;
-        }
+        .sidebar-content { padding: 14px; }
 
         .sidebar-section {
-            padding: 15px;
-            margin-bottom: 20px;
-            background: #001a00;
-            border-radius: 4px;
-            border: 2px solid #00ff4140;
+            padding: 14px;
+            margin-bottom: 12px;
+            background: var(--surface-2);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
         }
 
         .sidebar h2 {
-            font-size: 14px;
+            font-size: 11px;
+            font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 2px;
-            color: #00ff41;
-            text-shadow: 0 0 10px #00ff41;
-            margin-bottom: 15px;
-            border-bottom: 1px solid #00ff4140;
-            padding-bottom: 8px;
+            letter-spacing: 0.08em;
+            color: var(--text-strong);
+            margin-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 6px;
         }
 
-        .sidebar p {
-            font-size: 11px;
-            line-height: 1.6;
-            color: #00ff41aa;
-            margin-bottom: 12px;
+        .sidebar p, .sidebar li {
+            font-size: 12px;
+            line-height: 1.55;
+            color: var(--text-muted);
+            margin-bottom: 8px;
         }
+
+        .sidebar strong { color: var(--text-strong); }
+        .sidebar ul { margin-left: 16px; margin-bottom: 8px; }
 
         .sidebar code {
-            background: #000;
+            background: var(--surface);
             padding: 2px 6px;
-            border: 1px solid #00ff4140;
-            border-radius: 2px;
-            font-size: 10px;
-            color: #00ff41;
-        }
-
-        .sidebar ul {
-            margin-left: 20px;
-            margin-bottom: 12px;
-        }
-
-        .sidebar li {
-            font-size: 11px;
-            line-height: 1.6;
-            color: #00ff41aa;
-            margin-bottom: 8px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            color: var(--accent);
         }
 
         .canvas-wrapper {
             flex: 1;
+            min-width: 0;
             display: flex;
             flex-direction: column;
             position: relative;
@@ -81,136 +73,120 @@
 
         #canvas {
             display: block;
-            background: #000;
+            background: var(--canvas-bg);
             flex: 1;
+            min-height: 0;
             width: 100%;
             cursor: crosshair;
-            box-shadow: inset 0 0 100px rgba(0, 255, 65, 0.05);
         }
 
-        button:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
+        .control-panel {
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
         }
 
-        button:disabled:hover {
-            background: #001a00;
-            color: #00ff41;
+        .pf-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px 14px;
         }
+
+        .pf-row .stats {
+            min-width: 240px;
+            gap: 8px;
+        }
+
+        .pf-row .stat { padding: 4px 8px; }
+        .pf-row .stat-value { font-size: 14px; }
 
         #runButton {
-            background: #003311;
-            font-size: 16px;
-            padding: 18px 30px;
-            border: 3px solid #00ff41;
-            box-shadow: 0 0 20px rgba(0, 255, 65, 0.5), inset 0 0 10px rgba(0, 255, 65, 0.1);
-            animation: pulse 2s infinite;
-            width: 100%;
-            font-weight: 900;
-            letter-spacing: 2px;
+            background: rgba(34, 211, 238, 0.16);
+            border-color: rgba(34, 211, 238, 0.55);
+            color: var(--accent);
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 8px 20px;
+            white-space: nowrap;
         }
 
         #runButton:hover {
-            background: #00ff41;
-            color: #000;
-            box-shadow: 0 0 30px #00ff41, inset 0 0 20px rgba(0, 255, 65, 0.3);
-            animation: none;
-            transform: scale(1.02);
-        }
-
-        #runButton:active {
-            transform: scale(0.98);
-        }
-
-        @keyframes pulse {
-            0%, 100% {
-                box-shadow: 0 0 20px rgba(0, 255, 65, 0.5), inset 0 0 10px rgba(0, 255, 65, 0.1);
-            }
-            50% {
-                box-shadow: 0 0 30px rgba(0, 255, 65, 0.7), inset 0 0 15px rgba(0, 255, 65, 0.2);
-            }
+            background: rgba(34, 211, 238, 0.28);
+            color: var(--text-strong);
         }
 
         select.algorithm-dropdown {
-            background: #001a00;
-            color: #00ff41;
-            border: 2px solid #00ff41;
-            padding: 10px;
-            font-family: 'Courier New', monospace;
+            min-width: 230px;
+            padding: 7px 10px;
             font-size: 12px;
-            font-weight: bold;
-            text-transform: uppercase;
-            cursor: pointer;
-            box-shadow: 0 0 10px rgba(0, 255, 65, 0.3);
-            outline: none;
-        }
-
-        select.algorithm-dropdown:hover {
-            background: #003311;
-            box-shadow: 0 0 20px rgba(0, 255, 65, 0.5);
-        }
-
-        select.algorithm-dropdown option {
-            background: #001a00;
-            color: #00ff41;
-        }
-
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            margin-bottom: 15px;
-            padding-bottom: 15px;
-            border-bottom: 1px solid #00ff4140;
-        }
-
-        .button-group {
-            grid-column: span 2;
         }
 
         .mode-selector {
             display: flex;
-            gap: 10px;
+            gap: 6px;
         }
 
         .mode-button {
-            flex: 1;
-            padding: 8px;
-            opacity: 0.6;
+            padding: 6px 10px;
+            font-size: 11.5px;
+            color: var(--text-muted);
         }
 
         .mode-button.active {
-            opacity: 1;
-            background: #003311;
-            box-shadow: 0 0 20px rgba(0, 255, 65, 0.5);
+            background: var(--accent-soft);
+            color: var(--accent);
+            border-color: rgba(34, 211, 238, 0.5);
         }
 
-        .legend {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 10px;
-            grid-column: 1 / -1;
-            padding: 15px;
-            border-top: 1px solid #00ff4140;
-        }
-
-        .legend-item {
+        .slider-inline {
             display: flex;
             align-items: center;
             gap: 8px;
-            font-size: 10px;
+            min-width: 165px;
+            flex: 1 1 165px;
+            max-width: 220px;
+        }
+
+        .slider-inline label { white-space: nowrap; }
+        .slider-inline input[type="range"] { flex: 1; }
+
+        .pf-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-left: auto;
+        }
+
+        .pf-actions button {
+            padding: 6px 10px;
+            font-size: 11.5px;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border);
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10.5px;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
         }
 
         .legend-color {
-            width: 20px;
-            height: 20px;
-            border: 1px solid #00ff41;
-        }
-
-        #canvas {
-            animation: flicker 0.15s infinite;
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            border: 1px solid var(--border-strong);
         }
     </style>
 </head>
@@ -232,99 +208,71 @@
             <canvas id="canvas"></canvas>
 
             <div class="control-panel">
-        <div class="stats">
-            <div class="stat">
-                <div class="stat-value" id="nodesVisited">0</div>
-                <div class="stat-label">Nodes Visited</div>
-            </div>
-            <div class="stat">
-                <div class="stat-value" id="pathLength">0</div>
-                <div class="stat-label">Path Length</div>
-            </div>
-            <div class="stat">
-                <div class="stat-value" id="pathCost">0.0</div>
-                <div class="stat-label">Path Cost</div>
-            </div>
-        </div>
+                <div class="pf-row">
+                    <button onclick="toggleAlgorithm()" id="runButton">▶ Run Algorithm</button>
 
-        <div class="control-group" style="grid-column: 1 / -1;">
-            <label>Mode</label>
-            <div class="mode-selector">
-                <button class="mode-button active" onclick="setMode('wall')">Draw Walls</button>
-                <button class="mode-button" onclick="setMode('erase')">Erase</button>
-                <button class="mode-button" onclick="setMode('start')">Set Start</button>
-                <button class="mode-button" onclick="setMode('end')">Set End</button>
-            </div>
-        </div>
+                    <select id="algorithmSelector" class="algorithm-dropdown" onchange="onAlgorithmChange()">
+                        <option value="all" selected>All (Compare Side-by-Side)</option>
+                        <option value="dijkstra">Dijkstra's Algorithm</option>
+                        <option value="astar">A* Search</option>
+                        <option value="bfs">Breadth-First Search</option>
+                        <option value="greedy">Greedy Best-First</option>
+                        <option value="bidirectional">Bidirectional Search</option>
+                        <option value="jps">Jump Point Search</option>
+                    </select>
 
-        <div class="control-group">
-            <label>Algorithm</label>
-            <select id="algorithmSelector" class="algorithm-dropdown" onchange="onAlgorithmChange()">
-                <option value="all" selected>All (Compare Side-by-Side)</option>
-                <option value="dijkstra">Dijkstra's Algorithm</option>
-                <option value="astar">A* Search</option>
-                <option value="bfs">Breadth-First Search</option>
-                <option value="greedy">Greedy Best-First</option>
-                <option value="bidirectional">Bidirectional Search</option>
-                <option value="jps">Jump Point Search</option>
-            </select>
-        </div>
+                    <div class="slider-inline">
+                        <label>Grid <span class="value-display" id="gridSizeValue">30</span></label>
+                        <input type="range" id="gridSize" min="10" max="100" value="30" step="5">
+                    </div>
 
-        <div class="control-group">
-            <label>Grid Size: <span class="value-display" id="gridSizeValue">30</span></label>
-            <input type="range" id="gridSize" min="10" max="100" value="30" step="5">
-        </div>
+                    <div class="slider-inline">
+                        <label>Speed <span class="value-display" id="speedValue">50%</span></label>
+                        <input type="range" id="animationSpeed" min="0" max="1" value="0.5" step="0.01">
+                    </div>
 
-        <div class="control-group">
-            <label>Animation Speed: <span class="value-display" id="speedValue">50%</span></label>
-            <input type="range" id="animationSpeed" min="0" max="1" value="0.5" step="0.01">
-        </div>
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-value" id="nodesVisited">0</div>
+                            <div class="stat-label">Visited</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="pathLength">0</div>
+                            <div class="stat-label">Length</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="pathCost">0.0</div>
+                            <div class="stat-label">Cost</div>
+                        </div>
+                    </div>
+                </div>
 
-        <div class="control-group" style="grid-column: 1 / -1;">
-            <button onclick="toggleAlgorithm()" id="runButton">▶ Run Algorithm</button>
-        </div>
+                <div class="pf-row">
+                    <div class="mode-selector">
+                        <button class="mode-button active" onclick="setMode('wall')">Draw Walls</button>
+                        <button class="mode-button" onclick="setMode('erase')">Erase</button>
+                        <button class="mode-button" onclick="setMode('start')">Set Start</button>
+                        <button class="mode-button" onclick="setMode('end')">Set End</button>
+                    </div>
 
-        <div class="button-group">
-            <button onclick="clearPath()">Clear Path</button>
-            <button onclick="clearGrid()">Clear Grid</button>
-        </div>
+                    <div class="pf-actions">
+                        <button onclick="generateMaze()">Generate Maze</button>
+                        <button onclick="generateRandomObstacles()">Random Obstacles</button>
+                        <button onclick="clearPath()">Clear Path</button>
+                        <button onclick="clearGrid()">Clear Grid</button>
+                    </div>
+                </div>
 
-        <div class="button-group">
-            <button onclick="generateMaze()">Generate Maze</button>
-            <button onclick="generateRandomObstacles()">Random Obstacles</button>
-        </div>
-
-        <div class="legend">
-            <div class="legend-item">
-                <div class="legend-color" style="background: #00ff41;"></div>
-                <span>Start</span>
+                <div class="legend">
+                    <div class="legend-item"><div class="legend-color" style="background: #00ff41;"></div><span>Start</span></div>
+                    <div class="legend-item"><div class="legend-color" style="background: #ff0041;"></div><span>End</span></div>
+                    <div class="legend-item"><div class="legend-color" style="background: #333;"></div><span>Wall</span></div>
+                    <div class="legend-item"><div class="legend-color" style="background: #004411;"></div><span>Visited</span></div>
+                    <div class="legend-item"><div class="legend-color" style="background: #006622;"></div><span>Frontier</span></div>
+                    <div class="legend-item" id="frontierEndLegend" style="display: none;"><div class="legend-color" style="background: #664400;"></div><span>Frontier (End)</span></div>
+                    <div class="legend-item"><div class="legend-color" style="background: #ffaa00;"></div><span>Path</span></div>
+                </div>
             </div>
-            <div class="legend-item">
-                <div class="legend-color" style="background: #ff0041;"></div>
-                <span>End</span>
-            </div>
-            <div class="legend-item">
-                <div class="legend-color" style="background: #333;"></div>
-                <span>Wall</span>
-            </div>
-            <div class="legend-item">
-                <div class="legend-color" style="background: #004411;"></div>
-                <span>Visited</span>
-            </div>
-            <div class="legend-item">
-                <div class="legend-color" style="background: #006622;"></div>
-                <span>Frontier</span>
-            </div>
-            <div class="legend-item" id="frontierEndLegend" style="display: none;">
-                <div class="legend-color" style="background: #664400;"></div>
-                <span>Frontier (End)</span>
-            </div>
-            <div class="legend-item">
-                <div class="legend-color" style="background: #ffaa00;"></div>
-                <span>Path</span>
-            </div>
-        </div>
-    </div>
         </div>
     </div>
 
